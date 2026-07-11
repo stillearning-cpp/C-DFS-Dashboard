@@ -1,0 +1,3127 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>C-DFS · Kompetensi Masa Depan</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" />
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+
+    <style>
+        :root {
+            --primary: #1d4ed8;
+            --primary-dark: #1e40af;
+            --primary-light: #eff6ff;
+            --primary-grad: linear-gradient(135deg, #1e3a8a 0%, #1d4ed8 100%);
+            --success: #16a34a;
+            --success-light: #dcfce7;
+            --text-main: #0f172a;
+            --text-muted: #64748b;
+            --bg-main: #f8fafc;
+            --border: #e2e8f0;
+            --white: #ffffff;
+            --gap-red: #ef4444;
+            --gap-red-light: #fee2e2;
+            --match-green: #10b981;
+            --match-green-light: #d1fae5;
+            --warn-orange: #f59e0b;
+            --warn-orange-light: #fef3c7;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Inter', sans-serif;
+        }
+
+        body {
+            background-color: var(--bg-main);
+            color: var(--text-main);
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+
+        /* Utility */
+        .text-blue { color: var(--primary); }
+        .text-green { color: var(--match-green); }
+        .text-red { color: var(--gap-red); }
+        .text-orange { color: var(--warn-orange); }
+        .bg-blue-50, .bg-blue-light { background-color: var(--primary-light); color: var(--primary); }
+        .bg-green-50, .bg-green-light { background-color: var(--match-green-light); color: var(--match-green); }
+        .bg-orange-light { background-color: var(--warn-orange-light); color: var(--warn-orange); }
+        .bg-red-light { background-color: var(--gap-red-light); color: var(--gap-red); }
+        .ms-2 { margin-left: 8px; }
+        .mb-4 { margin-bottom: 16px; }
+
+        /* Dropdown Logout */
+        .user-profile {
+            position: relative;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            cursor: pointer;
+        }
+        .user-profile .dropdown-menu {
+            display: none;
+            position: absolute;
+            top: 100%;
+            right: 0;
+            margin-top: 8px;
+            background: var(--white);
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            min-width: 140px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+            z-index: 999;
+            overflow: hidden;
+        }
+        .user-profile .dropdown-menu a {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 10px 16px;
+            color: var(--text-main);
+            text-decoration: none;
+            font-size: 13px;
+            font-weight: 500;
+            transition: background 0.2s;
+        }
+        .user-profile .dropdown-menu a:hover {
+            background: var(--primary-light);
+            color: var(--primary);
+        }
+        .user-profile .dropdown-menu a i {
+            width: 18px;
+            text-align: center;
+        }
+        .user-profile.show .dropdown-menu {
+            display: block;
+        }
+        .user-profile .avatar {
+            width: 32px;
+            height: 32px;
+            background: var(--primary-light);
+            color: var(--primary);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 14px;
+        }
+        .user-profile .user-name {
+            font-size: 13px;
+            font-weight: 600;
+            white-space: nowrap;
+        }
+
+        /* Landing Page */
+        .landing-container { display: block; }
+        .landing-container.hidden { display: none; }
+
+        .navbar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 20px 5%;
+            background: var(--white);
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            border-bottom: 1px solid #f1f5f9;
+        }
+        .logo-container {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+        .logo-icon {
+            font-size: 28px;
+            color: var(--primary);
+        }
+        .logo-text h1 {
+            font-size: 18px;
+            font-weight: 700;
+            line-height: 1.2;
+        }
+        .logo-text span {
+            font-size: 11px;
+            color: var(--text-muted);
+        }
+        .nav-links {
+            display: flex;
+            gap: 30px;
+        }
+        .nav-links a {
+            text-decoration: none;
+            color: var(--text-muted);
+            font-size: 14px;
+            font-weight: 500;
+            transition: color 0.3s;
+        }
+        .nav-links a.active,
+        .nav-links a:hover {
+            color: var(--primary);
+            font-weight: 600;
+        }
+        .nav-actions .btn-login {
+            background-color: var(--primary);
+            color: white;
+            padding: 10px 24px;
+            border-radius: 8px;
+            font-weight: 600;
+            font-size: 14px;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            transition: background 0.3s;
+            cursor: pointer;
+            border: none;
+        }
+        .nav-actions .btn-login:hover {
+            background-color: var(--primary-dark);
+        }
+
+        .hero {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 60px 5% 80px;
+            background: linear-gradient(135deg, #ffffff 0%, #f4f7fe 100%);
+            min-height: 80vh;
+        }
+        .hero-content {
+            flex: 1;
+            max-width: 500px;
+        }
+        .badge {
+            background-color: var(--primary-light);
+            color: var(--primary);
+            padding: 6px 14px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 600;
+            display: inline-block;
+            margin-bottom: 20px;
+        }
+        .hero-content h2 {
+            font-size: 46px;
+            font-weight: 800;
+            color: var(--text-main);
+            line-height: 1.2;
+            margin-bottom: 20px;
+        }
+        .hero-content h2 span {
+            color: var(--primary);
+        }
+        .hero-content p {
+            color: var(--text-muted);
+            font-size: 16px;
+            margin-bottom: 30px;
+            line-height: 1.8;
+        }
+        .hero-buttons {
+            display: flex;
+            gap: 16px;
+            flex-wrap: wrap;
+        }
+        .btn-primary {
+            background-color: var(--primary);
+            color: white;
+            padding: 14px 28px;
+            border-radius: 10px;
+            font-weight: 600;
+            font-size: 15px;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            transition: background 0.3s;
+            border: none;
+            cursor: pointer;
+        }
+        .btn-primary:hover {
+            background-color: var(--primary-dark);
+        }
+
+        .hero-image {
+            flex: 1.2;
+            display: flex;
+            justify-content: flex-end;
+            position: relative;
+        }
+        .dashboard-mockup {
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.08);
+            width: 100%;
+            max-width: 600px;
+            padding: 24px;
+            border: 1px solid #f1f5f9;
+        }
+        .mockup-header {
+            border-bottom: 1px solid #f1f5f9;
+            padding-bottom: 16px;
+            margin-bottom: 16px;
+        }
+        .mockup-header h3 {
+            font-size: 14px;
+            color: var(--text-muted);
+        }
+        .mockup-header strong {
+            color: var(--primary);
+        }
+        .mockup-stats {
+            display: flex;
+            gap: 12px;
+            margin-bottom: 20px;
+        }
+        .m-stat {
+            flex: 1;
+            background: var(--bg-main);
+            padding: 12px;
+            border-radius: 10px;
+            text-align: center;
+        }
+        .m-stat i {
+            color: var(--primary);
+            margin-bottom: 8px;
+        }
+        .m-stat h4 {
+            font-size: 18px;
+            font-weight: 700;
+        }
+        .m-stat p {
+            font-size: 10px;
+            color: var(--text-muted);
+        }
+        .mockup-chart {
+            background: var(--bg-main);
+            border-radius: 10px;
+            padding: 12px;
+            border: 1px dashed #cbd5e1;
+            position: relative;
+        }
+        .mockup-chart canvas {
+            width: 100% !important;
+            height: auto !important;
+            max-height: 150px;
+        }
+
+        .features-section {
+            padding: 80px 5%;
+            text-align: center;
+            background: white;
+        }
+        .features-header h4 {
+            color: var(--primary);
+            font-size: 14px;
+            font-weight: 600;
+            margin-bottom: 8px;
+        }
+        .features-header h2 {
+            font-size: 32px;
+            font-weight: 700;
+            margin-bottom: 50px;
+        }
+        .features-grid {
+            display: grid;
+            grid-template-columns: repeat(5, 1fr);
+            gap: 24px;
+        }
+        .feature-card {
+            text-align: left;
+        }
+        .feature-icon {
+            width: 48px;
+            height: 48px;
+            background-color: var(--primary-light);
+            color: var(--primary);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 20px;
+            margin-bottom: 20px;
+        }
+        .feature-card h3 {
+            font-size: 16px;
+            font-weight: 600;
+            margin-bottom: 10px;
+            color: var(--text-main);
+        }
+        .feature-card p {
+            font-size: 13px;
+            color: var(--text-muted);
+            line-height: 1.5;
+        }
+
+        /* Auth Container */
+        .auth-container {
+            display: none;
+            min-height: 100vh;
+            background: var(--white);
+        }
+        .auth-container.active {
+            display: flex;
+        }
+
+        .split-container {
+            display: flex;
+            width: 100%;
+            min-height: 100vh;
+        }
+
+        .left-panel {
+            flex: 1.1;
+            background: var(--primary-grad);
+            color: #ffffff;
+            padding: 48px;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            position: relative;
+            overflow: hidden;
+        }
+        .left-panel::before {
+            content: '';
+            position: absolute;
+            top: -20%;
+            right: -20%;
+            width: 400px;
+            height: 400px;
+            border-radius: 50%;
+            background: rgba(255, 255, 255, 0.04);
+            pointer-events: none;
+        }
+
+        .left-header .logo {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+        .left-header .logo-icon {
+            width: 40px;
+            height: 40px;
+            background: rgba(255, 255, 255, 0.15);
+            backdrop-filter: blur(8px);
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 20px;
+        }
+        .left-header .logo-text strong {
+            font-size: 20px;
+            font-weight: 800;
+            letter-spacing: 0.5px;
+            display: block;
+        }
+        .left-header .logo-text span {
+            font-size: 11px;
+            color: rgba(255, 255, 255, 0.7);
+        }
+
+        .left-body {
+            margin: 40px 0;
+        }
+        .left-body h2 {
+            font-size: 32px;
+            font-weight: 800;
+            line-height: 1.3;
+            margin-bottom: 16px;
+        }
+        .left-body p {
+            font-size: 15px;
+            color: rgba(255, 255, 255, 0.8);
+            line-height: 1.6;
+            margin-bottom: 40px;
+            max-width: 460px;
+        }
+
+        .right-panel {
+            flex: 1;
+            background: #ffffff;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            padding: 40px;
+            position: relative;
+        }
+        .form-workspace {
+            width: 100%;
+            max-width: 520px;
+        }
+
+        .right-header-nav {
+            position: absolute;
+            top: 30px;
+            left: 40px;
+            right: 40px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        .back-btn {
+            width: 38px;
+            height: 38px;
+            border-radius: 10px;
+            border: 1px solid var(--border);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            color: var(--text-muted);
+            background: #ffffff;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+        .back-btn:hover {
+            background: var(--bg-main);
+            color: var(--text-main);
+            border-color: #cbd5e1;
+        }
+        .back-to-landing {
+            font-size: 13px;
+            color: var(--primary);
+            font-weight: 600;
+            cursor: pointer;
+            background: none;
+            border: none;
+        }
+        .back-to-landing:hover {
+            text-decoration: underline;
+        }
+
+        /* Stepper */
+        .vertical-stepper {
+            display: flex;
+            flex-direction: column;
+            gap: 24px;
+            position: relative;
+            padding-left: 10px;
+        }
+        .v-step {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+            position: relative;
+        }
+        .v-step:not(:last-child)::after {
+            content: '';
+            position: absolute;
+            left: 15px;
+            top: 32px;
+            bottom: -18px;
+            width: 2px;
+            background: rgba(255, 255, 255, 0.2);
+        }
+        .v-step-circle {
+            width: 32px;
+            height: 32px;
+            border-radius: 50%;
+            border: 2px solid rgba(255, 255, 255, 0.4);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 13px;
+            font-weight: 600;
+            background: transparent;
+            color: rgba(255, 255, 255, 0.6);
+            transition: all 0.3s;
+            z-index: 2;
+        }
+        .v-step-text h4 {
+            font-size: 14px;
+            font-weight: 600;
+            color: rgba(255, 255, 255, 0.6);
+        }
+        .v-step-text p {
+            font-size: 11px;
+            color: rgba(255, 255, 255, 0.4);
+            margin: 0;
+        }
+        .v-step.active .v-step-circle {
+            background: #ffffff;
+            border-color: #ffffff;
+            color: var(--primary);
+            box-shadow: 0 0 0 4px rgba(255, 255, 255, 0.2);
+        }
+        .v-step.active .v-step-text h4 {
+            color: #ffffff;
+        }
+        .v-step.active .v-step-text p {
+            color: rgba(255, 255, 255, 0.8);
+        }
+        .v-step.completed .v-step-circle {
+            background: #22c55e;
+            border-color: #22c55e;
+            color: #ffffff;
+        }
+        .v-step.completed .v-step-text h4 {
+            color: rgba(255, 255, 255, 0.9);
+        }
+        .v-step.completed:not(:last-child)::after {
+            background: #22c55e;
+        }
+        .left-panel .vertical-stepper.hidden-stepper {
+            display: none;
+        }
+
+        /* Auth Form Elements */
+        .page-title-section {
+            margin-bottom: 24px;
+        }
+        .page-title-section h1 {
+            font-size: 26px;
+            font-weight: 700;
+            color: var(--text-main);
+            letter-spacing: -0.5px;
+            margin-bottom: 6px;
+        }
+        .page-title-section p {
+            font-size: 14px;
+            color: var(--text-muted);
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+        .form-group label {
+            display: block;
+            font-size: 13px;
+            font-weight: 600;
+            color: #334155;
+            margin-bottom: 8px;
+        }
+        .input-wrapper {
+            position: relative;
+            display: flex;
+            align-items: center;
+        }
+        .input-wrapper input,
+        .input-wrapper select {
+            width: 100%;
+            height: 50px;
+            padding: 0 16px 0 46px;
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            font-size: 14px;
+            color: var(--text-main);
+            outline: none;
+            background-color: #ffffff;
+            transition: all 0.2s;
+            appearance: none;
+        }
+        .input-wrapper input:focus,
+        .input-wrapper select:focus {
+            border-color: var(--primary);
+            box-shadow: 0 0 0 4px rgba(29, 78, 216, 0.1);
+        }
+        .icon-left {
+            position: absolute;
+            left: 18px;
+            color: #94a3b8;
+            font-size: 16px;
+            pointer-events: none;
+        }
+
+        .btn {
+            width: 100%;
+            height: 50px;
+            border: none;
+            border-radius: 12px;
+            font-size: 15px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 8px;
+            margin-top: 12px;
+        }
+        .btn-primary {
+            background-color: var(--primary);
+            color: #ffffff;
+        }
+        .btn-primary:hover {
+            background-color: var(--primary-dark);
+            box-shadow: 0 4px 12px rgba(29, 78, 216, 0.2);
+        }
+        .btn-google {
+            background-color: #ffffff;
+            color: #1f2937;
+            border: 1px solid var(--border);
+        }
+        .btn-google:hover {
+            background-color: var(--bg-main);
+            border-color: #cbd5e1;
+        }
+
+        .login-link {
+            text-align: center;
+            font-size: 13px;
+            color: var(--text-muted);
+            margin-top: 24px;
+        }
+        .login-link a {
+            color: var(--primary);
+            text-decoration: none;
+            font-weight: 600;
+            cursor: pointer;
+        }
+        .login-link a:hover {
+            text-decoration: underline;
+        }
+
+        /* Role Selection - Hanya 2 role */
+        .role-options-container {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 12px;
+            margin-bottom: 20px;
+        }
+        .role-wrapper input[type="radio"] {
+            display: none;
+        }
+        .role-card {
+            display: flex;
+            align-items: flex-start;
+            padding: 14px;
+            border: 1px solid var(--border);
+            border-radius: 14px;
+            cursor: pointer;
+            transition: all 0.2s;
+            position: relative;
+            height: 100%;
+        }
+        .role-card:hover {
+            border-color: #cbd5e1;
+            background-color: var(--bg-main);
+        }
+        .role-wrapper input[type="radio"]:checked+.role-card {
+            border-color: var(--primary);
+            background-color: var(--primary-light);
+            box-shadow: 0 4px 12px rgba(29, 78, 216, 0.05);
+        }
+        .role-icon {
+            width: 36px;
+            height: 36px;
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 16px;
+            margin-right: 12px;
+            flex-shrink: 0;
+            margin-top: 2px;
+        }
+        .icon-blue { background-color: #e0f2fe; color: #0369a1; }
+        .icon-purple { background-color: #f3e8ff; color: #6b21a8; }
+
+        .role-text {
+            flex: 1;
+            padding-right: 18px;
+        }
+        .role-text h4 {
+            font-size: 13px;
+            font-weight: 700;
+            color: var(--text-main);
+            margin-bottom: 4px;
+        }
+        .role-text p {
+            font-size: 11px;
+            color: var(--text-muted);
+            line-height: 1.4;
+        }
+        .radio-circle {
+            width: 18px;
+            height: 18px;
+            border-radius: 50%;
+            border: 2px solid #cbd5e1;
+            position: absolute;
+            right: 14px;
+            top: 14px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        .role-wrapper input[type="radio"]:checked+.role-card .radio-circle {
+            border-color: var(--primary);
+        }
+        .role-wrapper input[type="radio"]:checked+.role-card .radio-circle::after {
+            content: '';
+            width: 8px;
+            height: 8px;
+            background-color: var(--primary);
+            border-radius: 50%;
+        }
+
+        .security-notice {
+            display: flex;
+            align-items: flex-start;
+            gap: 12px;
+            background-color: var(--primary-light);
+            border: 1px solid #bfdbfe;
+            padding: 12px;
+            border-radius: 12px;
+            margin-bottom: 24px;
+        }
+        .security-notice i {
+            color: var(--primary);
+            font-size: 16px;
+            margin-top: 2px;
+        }
+        .security-text h4 {
+            font-size: 12px;
+            font-weight: 700;
+            color: #1e3a8a;
+            margin-bottom: 4px;
+        }
+        .security-text p {
+            font-size: 11px;
+            color: #475569;
+            line-height: 1.4;
+        }
+
+        /* OTP */
+        .otp-container {
+            display: flex;
+            justify-content: center;
+            gap: 14px;
+            margin: 28px 0;
+        }
+        .otp-input {
+            width: 52px;
+            height: 58px;
+            border: 1px solid var(--border);
+            border-radius: 14px;
+            text-align: center;
+            font-size: 26px;
+            font-weight: 700;
+            color: var(--text-main);
+            outline: none;
+            transition: all 0.2s;
+        }
+        .otp-input:focus {
+            border-color: var(--primary);
+            box-shadow: 0 0 0 4px rgba(29, 78, 216, 0.1);
+        }
+
+        .success-container {
+            text-align: center;
+            padding: 20px 0;
+        }
+        .success-icon {
+            width: 84px;
+            height: 84px;
+            background-color: var(--success-light);
+            color: var(--success);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 42px;
+            margin: 0 auto 24px;
+            box-shadow: 0 10px 20px rgba(22, 163, 74, 0.1);
+        }
+        .success-container h2 {
+            font-size: 24px;
+            font-weight: 700;
+            color: var(--text-main);
+            margin-bottom: 10px;
+        }
+        .success-container p {
+            font-size: 14px;
+            color: var(--text-muted);
+            line-height: 1.6;
+            margin-bottom: 28px;
+        }
+
+        .auth-mode-content {
+            display: none;
+        }
+        .auth-mode-content.active {
+            display: block;
+            animation: fadeIn 0.35s ease-in-out;
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(8px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .login-welcome h1 {
+            font-size: 28px;
+            font-weight: 800;
+            letter-spacing: -0.5px;
+            color: var(--text-main);
+            margin-bottom: 6px;
+        }
+        .login-welcome p {
+            font-size: 14px;
+            color: var(--text-muted);
+            margin-bottom: 28px;
+        }
+        .divider {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+            margin: 20px 0 16px;
+            color: #94a3b8;
+            font-size: 12px;
+            font-weight: 500;
+        }
+        .divider::before,
+        .divider::after {
+            content: '';
+            flex: 1;
+            height: 1px;
+            background: var(--border);
+        }
+        .forgot-link {
+            display: block;
+            text-align: right;
+            font-size: 13px;
+            color: var(--primary);
+            text-decoration: none;
+            font-weight: 600;
+            margin-top: 6px;
+        }
+        .forgot-link:hover {
+            text-decoration: underline;
+        }
+
+        /* Dashboard */
+        .dashboard-container {
+            display: none;
+            min-height: 100vh;
+            background: #f4f7fe;
+        }
+        .dashboard-container.active {
+            display: flex;
+        }
+
+        .dashboard-layout {
+            display: flex;
+            width: 100%;
+            min-height: 100vh;
+        }
+
+        .sidebar {
+            width: 260px;
+            background: var(--white);
+            border-right: 1px solid var(--border);
+            display: flex;
+            flex-direction: column;
+            position: fixed;
+            height: 100vh;
+            z-index: 10;
+            box-shadow: 4px 0 24px rgba(0, 0, 0, 0.02);
+        }
+        .sidebar-header {
+            padding: 24px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            border-bottom: 1px solid var(--border);
+        }
+        .sidebar-header .logo-icon {
+            color: var(--primary);
+            font-size: 24px;
+        }
+        .sidebar-header .logo-text strong {
+            display: block;
+            font-size: 16px;
+            color: #1e3a8a;
+        }
+        .sidebar-header .logo-text span {
+            display: block;
+            font-size: 10px;
+            color: var(--text-muted);
+        }
+
+        .sidebar-nav {
+            flex: 1;
+            padding: 20px 16px;
+            overflow-y: auto;
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+        }
+        .nav-item {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 12px 16px;
+            text-decoration: none;
+            color: var(--text-muted);
+            font-size: 13px;
+            font-weight: 500;
+            border-radius: 10px;
+            transition: all 0.2s;
+            cursor: pointer;
+        }
+        .nav-item i {
+            width: 20px;
+            text-align: center;
+            font-size: 16px;
+            transition: transform 0.2s;
+        }
+        .nav-item:hover {
+            background: #f8fafc;
+            color: var(--primary);
+        }
+        .nav-item:hover i {
+            transform: scale(1.1);
+        }
+        .nav-item.active {
+            background: var(--primary);
+            color: white;
+            box-shadow: 0 4px 10px rgba(37, 99, 235, 0.2);
+        }
+
+        .sidebar-footer {
+            padding: 20px;
+            border-top: 1px solid var(--border);
+        }
+        .data-source {
+            background: #f8fafc;
+            padding: 16px;
+            border-radius: 12px;
+            border: 1px solid #f1f5f9;
+        }
+        .source-title {
+            font-size: 12px;
+            font-weight: 700;
+            color: var(--text-main);
+            margin-bottom: 6px;
+        }
+        .source-desc {
+            font-size: 10px;
+            color: var(--text-muted);
+            margin-bottom: 12px;
+            line-height: 1.4;
+        }
+        .source-logos {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+            font-size: 11px;
+            align-items: center;
+        }
+        .source-update {
+            font-size: 9px;
+            color: var(--text-muted);
+            margin-top: 16px;
+            display: block;
+        }
+
+        .main-content {
+            flex: 1;
+            margin-left: 260px;
+            display: flex;
+            flex-direction: column;
+            overflow-y: auto;
+        }
+
+        .view-section {
+            display: none;
+            animation: fadeIn 0.4s ease;
+            flex-direction: column;
+            flex: 1;
+        }
+        .view-section.active {
+            display: flex;
+        }
+
+        .top-header {
+            background: rgba(255, 255, 255, 0.9);
+            backdrop-filter: blur(8px);
+            padding: 20px 32px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 1px solid var(--border);
+            position: sticky;
+            top: 0;
+            z-index: 5;
+        }
+        .header-left h1 {
+            font-size: 20px;
+            font-weight: 700;
+            color: var(--text-main);
+        }
+        .header-left p {
+            font-size: 12px;
+            color: var(--text-muted);
+            margin-top: 4px;
+        }
+        .header-right {
+            display: flex;
+            align-items: center;
+            gap: 20px;
+        }
+        .date-picker-wrapper {
+            display: flex;
+            flex-direction: column;
+            align-items: flex-end;
+        }
+        .date-picker-label {
+            font-size: 10px;
+            color: var(--text-muted);
+            margin-bottom: 4px;
+            padding-right: 4px;
+        }
+        .date-picker {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            padding: 10px 16px;
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            font-size: 12px;
+            font-weight: 600;
+            cursor: pointer;
+            background: white;
+            transition: all 0.2s;
+        }
+        .date-picker:hover {
+            border-color: var(--primary);
+        }
+        .date-picker input[type="date"] {
+            border: none;
+            background: transparent;
+            font-size: 12px;
+            font-weight: 600;
+            color: var(--text-main);
+            outline: none;
+            width: 130px;
+            cursor: pointer;
+        }
+        .date-picker input[type="date"]::-webkit-calendar-picker-indicator {
+            cursor: pointer;
+            opacity: 0.6;
+        }
+        .date-picker input[type="date"]::-webkit-calendar-picker-indicator:hover {
+            opacity: 1;
+        }
+        .header-actions {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            border-left: 1px solid var(--border);
+            padding-left: 16px;
+        }
+
+        .dashboard-body {
+            padding: 24px 32px;
+            display: flex;
+            flex-direction: column;
+            gap: 24px;
+            flex: 1;
+        }
+        .stat-card,
+        .chart-card,
+        .table-card {
+            background: var(--white);
+            border-radius: 16px;
+            padding: 24px;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.02);
+            border: 1px solid rgba(226, 232, 240, 0.6);
+            transition: transform 0.2s;
+        }
+        .stat-card:hover,
+        .chart-card:hover,
+        .table-card:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 8px 25px rgba(0, 0, 0, 0.05);
+        }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 20px;
+        }
+        .stat-card {
+            display: flex;
+            align-items: flex-start;
+            gap: 16px;
+        }
+        .stat-icon {
+            width: 48px;
+            height: 48px;
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 20px;
+            flex-shrink: 0;
+        }
+        .stat-info {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+        }
+        .stat-label {
+            font-size: 12px;
+            color: var(--text-muted);
+            font-weight: 500;
+            margin-bottom: 6px;
+        }
+        .stat-value {
+            font-size: 22px;
+            font-weight: 700;
+            color: var(--text-main);
+            margin-bottom: 6px;
+            display: flex;
+            align-items: baseline;
+            gap: 6px;
+        }
+        .stat-value span {
+            font-size: 12px;
+            font-weight: 500;
+            color: var(--text-muted);
+        }
+        .stat-desc {
+            font-size: 10px;
+            color: var(--text-muted);
+            margin-top: 4px;
+        }
+        .stat-trend {
+            font-size: 11px;
+            font-weight: 600;
+            padding: 4px 8px;
+            border-radius: 20px;
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+        }
+        .stat-trend.positive {
+            background: #d1fae5;
+            color: #059669;
+        }
+        .stat-trend.neutral {
+            background: #f1f5f9;
+            color: var(--text-muted);
+        }
+
+        .charts-grid {
+            display: flex;
+            gap: 20px;
+        }
+        .flex-2 { flex: 1.8; }
+        .flex-1 { flex: 1.2; }
+
+        .card-header-flex {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+        .card-title {
+            font-size: 15px;
+            font-weight: 700;
+            color: var(--text-main);
+        }
+        .icon-btn-small {
+            background: transparent;
+            border: none;
+            font-size: 18px;
+            color: var(--text-muted);
+            cursor: pointer;
+        }
+
+        .canvas-container {
+            position: relative;
+            width: 100%;
+            height: 280px;
+        }
+        .donut-container {
+            height: 280px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+        .donut-center-text {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            text-align: center;
+            pointer-events: none;
+        }
+        .donut-center-text strong {
+            font-size: 26px;
+            color: var(--text-main);
+            line-height: 1.2;
+        }
+        .donut-center-text span {
+            font-size: 11px;
+            color: var(--text-muted);
+            margin-top: 4px;
+            font-weight: 500;
+        }
+
+        .custom-legend {
+            display: flex;
+            gap: 16px;
+            align-items: center;
+        }
+        .legend-item {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            font-size: 11px;
+            font-weight: 500;
+            color: var(--text-muted);
+        }
+        .dot {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+        }
+        .dot-green { background: var(--match-green); }
+        .dot-red { background: var(--gap-red); }
+        .dot-blue { background: var(--primary); }
+        .dot-orange { background: var(--warn-orange); }
+
+        .table-responsive {
+            overflow-x: auto;
+        }
+        .data-table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 13px;
+        }
+        .data-table th {
+            padding: 14px 16px;
+            background: #f8fafc;
+            color: var(--text-muted);
+            font-weight: 600;
+            text-align: left;
+            font-size: 12px;
+        }
+        .data-table td {
+            padding: 16px;
+            border-bottom: 1px solid #f1f5f9;
+            color: var(--text-main);
+            transition: background 0.2s;
+            vertical-align: middle;
+        }
+        .data-table tbody tr:hover td {
+            background: var(--primary-light);
+        }
+        .text-center {
+            text-align: center !important;
+        }
+
+        .badge {
+            padding: 6px 12px;
+            border-radius: 6px;
+            font-size: 11px;
+            font-weight: 600;
+            text-align: center;
+            display: inline-block;
+        }
+        .badge-blue { background: var(--primary-light); color: var(--primary); }
+        .badge-red { background: var(--gap-red-light); color: var(--gap-red); }
+        .badge-orange { background: var(--warn-orange-light); color: var(--warn-orange); }
+        .badge-green { background: var(--match-green-light); color: var(--match-green); }
+
+        .btn-outline-blue {
+            padding: 8px 16px;
+            border-radius: 8px;
+            border: 1px solid var(--border);
+            background: transparent;
+            color: var(--primary);
+            font-size: 12px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+        }
+        .btn-outline-blue:hover {
+            background: var(--primary);
+            color: white;
+            border-color: var(--primary);
+        }
+        .btn-link-blue {
+            display: block;
+            text-align: center;
+            margin-top: 16px;
+            padding: 8px;
+            background: #f8fafc;
+            color: var(--primary);
+            font-size: 12px;
+            font-weight: 600;
+            border-radius: 8px;
+            cursor: pointer;
+            text-decoration: none;
+            transition: background 0.2s;
+        }
+        .btn-link-blue:hover {
+            background: var(--primary-light);
+        }
+        .btn-detail {
+            padding: 4px 12px;
+            border: 1px solid var(--primary-light);
+            background: var(--primary-light);
+            color: var(--primary);
+            border-radius: 4px;
+            font-size: 11px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s;
+            text-decoration: none;
+            display: inline-block;
+        }
+        .btn-detail:hover {
+            background: var(--primary);
+            color: white;
+        }
+
+        .top-skills-list {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+            height: 280px;
+            overflow-y: auto;
+        }
+        .skill-item {
+            display: flex;
+            align-items: center;
+            font-size: 12px;
+        }
+        .skill-no {
+            width: 24px;
+            color: var(--text-muted);
+            font-weight: 600;
+        }
+        .skill-name {
+            width: 180px;
+            font-weight: 500;
+            color: var(--text-main);
+        }
+        .skill-bar-wrapper {
+            flex: 1;
+            height: 8px;
+            background: transparent;
+            display: flex;
+            align-items: center;
+            margin: 0 10px;
+        }
+        .skill-bar {
+            height: 8px;
+            background: var(--primary);
+            border-radius: 4px;
+        }
+        .skill-percent {
+            width: 45px;
+            text-align: right;
+            color: var(--text-muted);
+            font-weight: 600;
+        }
+
+        .rekom-list {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+            margin-top: 8px;
+        }
+        .rekom-item {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 12px 16px;
+            background: #f8fafc;
+            border-radius: 10px;
+            border-left: 4px solid var(--primary);
+            font-size: 13px;
+        }
+        .rekom-item i {
+            color: var(--primary);
+            font-size: 18px;
+            width: 24px;
+            text-align: center;
+        }
+        .rekom-item span {
+            flex: 1;
+            font-weight: 500;
+            color: var(--text-main);
+        }
+        .rekom-item .badge {
+            font-size: 10px;
+            padding: 4px 10px;
+        }
+
+        .source-mini-icons {
+            display: flex;
+            gap: 6px;
+            align-items: center;
+            justify-content: center;
+        }
+        .source-mini-icons i {
+            font-size: 14px;
+        }
+        .desc-text {
+            font-size: 11px;
+            color: var(--text-muted);
+            line-height: 1.4;
+            display: block;
+            margin-top: 4px;
+        }
+
+        /* Toast notification */
+        .toast {
+            position: fixed;
+            bottom: 30px;
+            right: 30px;
+            background: #1e293b;
+            color: white;
+            padding: 14px 24px;
+            border-radius: 12px;
+            font-size: 14px;
+            font-weight: 500;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+            z-index: 9999;
+            display: none;
+            align-items: center;
+            gap: 12px;
+            animation: slideUp 0.4s ease;
+        }
+        .toast.show {
+            display: flex;
+        }
+        .toast i {
+            font-size: 18px;
+            color: #34d399;
+        }
+        @keyframes slideUp {
+            from { transform: translateY(30px); opacity: 0; }
+            to { transform: translateY(0); opacity: 1; }
+        }
+
+        /* Responsive */
+        @media (max-width: 992px) {
+            .hero { flex-direction: column; padding: 40px 5%; min-height: auto; }
+            .hero-content { max-width: 100%; margin-bottom: 40px; }
+            .hero-content h2 { font-size: 32px; }
+            .hero-image { width: 100%; }
+            .features-grid { grid-template-columns: repeat(2, 1fr); }
+            .nav-links { display: none; }
+
+            .split-container { flex-direction: column; }
+            .left-panel { padding: 32px; flex: none; min-height: auto; }
+            .vertical-stepper { display: none; }
+            .left-body h2 { font-size: 24px; margin-bottom: 8px; }
+            .left-body p { font-size: 13px; margin-bottom: 0; }
+            .right-panel { padding: 48px 24px; justify-content: start; min-height: 60vh; }
+            .right-header-nav { position: relative; top: 0; left: 0; right: 0; margin-bottom: 30px; width: 100%; max-width: 520px; }
+
+            .sidebar { width: 72px; }
+            .sidebar-header .logo-text,
+            .sidebar-header .logo-icon { display: none; }
+            .sidebar-header { justify-content: center; padding: 16px; }
+            .sidebar-header .logo-icon { display: flex; font-size: 28px; }
+            .sidebar-nav .nav-item span { display: none; }
+            .sidebar-nav .nav-item { justify-content: center; padding: 12px; }
+            .sidebar-nav .nav-item i { margin: 0; font-size: 20px; }
+            .sidebar-footer { display: none; }
+            .main-content { margin-left: 72px; }
+            .stats-grid { grid-template-columns: repeat(2, 1fr); }
+            .charts-grid { flex-direction: column; }
+        }
+
+        @media (max-width: 640px) {
+            .features-grid { grid-template-columns: 1fr; }
+            .mockup-stats { flex-wrap: wrap; }
+            .m-stat { flex: 1 1 40%; }
+            .hero-buttons .btn-primary { width: 100%; justify-content: center; }
+            .left-panel { padding: 24px; }
+            .right-panel { padding: 24px 16px; }
+            .role-options-container { grid-template-columns: 1fr; }
+
+            .stats-grid { grid-template-columns: 1fr; }
+            .top-header { flex-direction: column; align-items: stretch; gap: 12px; padding: 16px; }
+            .header-right { flex-wrap: wrap; justify-content: space-between; }
+            .dashboard-body { padding: 16px; }
+            .rekom-item { flex-wrap: wrap; }
+            .user-profile .user-name { font-size: 12px; }
+            .user-profile .dropdown-menu { right: -10px; min-width: 120px; }
+            .date-picker input[type="date"] { width: 100px; font-size: 11px; }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- ================================================================
+    LANDING PAGE
+    ================================================================ -->
+    <div class="landing-container" id="landingContainer">
+        <nav class="navbar">
+            <div class="logo-container">
+                <div class="logo-icon"><i class="fa-solid fa-chart-pie"></i></div>
+                <div class="logo-text">
+                    <h1>C-DFS</h1>
+                    <span>Competency Driven<br />Future Skills</span>
+                </div>
+            </div>
+            <div class="nav-links">
+                <!-- Menu Beranda telah dihapus sesuai permintaan -->
+            </div>
+            <div class="nav-actions">
+                <button class="btn-login" id="landingLoginBtn">Masuk <i class="fa-solid fa-arrow-right"></i></button>
+            </div>
+        </nav>
+
+        <section class="hero">
+            <div class="hero-content">
+                <div class="badge">Platform Analitik Kompetensi &amp; Masa Depan</div>
+                <h2>C-DFS<br />Kompetensi Hari Ini,<br />Sukses di <span>Masa Depan</span></h2>
+                <p>C-DFS membantu perguruan tinggi dan industri menganalisis kesenjangan kompetensi, memprediksi future skills, serta memberikan rekomendasi kurikulum yang relevan dengan kebutuhan masa depan.</p>
+                <div class="hero-buttons">
+                    <button class="btn-primary" id="heroExploreBtn">Jelajahi Dashboard <i class="fa-solid fa-arrow-right"></i></button>
+                    <!-- Tombol Lihat Video telah dihapus sesuai permintaan -->
+                </div>
+            </div>
+            <div class="hero-image">
+                <div class="dashboard-mockup">
+                    <div class="mockup-header">
+                        <h3>Selamat datang kembali,<br /><strong>Administrator PT</strong></h3>
+                    </div>
+                    <div class="mockup-stats">
+                        <div class="m-stat"><i class="fa-solid fa-book"></i><h4>12</h4><p>Program Studi</p></div>
+                        <div class="m-stat"><i class="fa-solid fa-briefcase"></i><h4>245</h4><p>Kebutuhan Industri</p></div>
+                        <div class="m-stat"><i class="fa-solid fa-bullseye"></i><h4>68%</h4><p>Tingkat Kecocokan</p></div>
+                        <div class="m-stat"><i class="fa-solid fa-thumbs-up"></i><h4>32</h4><p>Rekomendasi</p></div>
+                    </div>
+                    <div class="mockup-chart">
+                        <canvas id="gapChart" width="400" height="150"></canvas>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section class="features-section">
+            <div class="features-header">
+                <h4>Mengapa C-DFS?</h4>
+                <h2>Solusi Cerdas untuk Pendidikan dan Industri</h2>
+            </div>
+            <div class="features-grid">
+                <div class="feature-card">
+                    <div class="feature-icon"><i class="fa-solid fa-chart-line"></i></div>
+                    <h3>Analisis Kebutuhan Industri</h3>
+                    <p>Memetakan skill yang dibutuhkan industri secara real-time.</p>
+                </div>
+                <div class="feature-card">
+                    <div class="feature-icon"><i class="fa-solid fa-bullseye"></i></div>
+                    <h3>Analisis Gap Kompetensi</h3>
+                    <p>Mengidentifikasi kesenjangan antara kurikulum dan kebutuhan industri.</p>
+                </div>
+                <div class="feature-card">
+                    <div class="feature-icon"><i class="fa-solid fa-wand-magic-sparkles"></i></div>
+                    <h3>Future Skills Forecasting</h3>
+                    <p>Memprediksi skill masa depan berdasarkan tren global.</p>
+                </div>
+                <div class="feature-card">
+                    <div class="feature-icon"><i class="fa-solid fa-book-open"></i></div>
+                    <h3>Rekomendasi Kurikulum</h3>
+                    <p>Memberikan rekomendasi mata kuliah, modul, materi, dan sertifikasi.</p>
+                </div>
+                <div class="feature-card">
+                    <div class="feature-icon"><i class="fa-solid fa-users-rays"></i></div>
+                    <h3>Tracer Study Terintegrasi</h3>
+                    <p>Menghubungkan alumni, industri, dan perguruan tinggi.</p>
+                </div>
+            </div>
+        </section>
+    </div>
+
+    <!-- ================================================================
+    AUTH CONTAINER (Login / Registrasi)
+    ================================================================ -->
+    <div class="auth-container" id="authContainer">
+        <div class="split-container">
+            <aside class="left-panel">
+                <div class="left-header">
+                    <div class="logo">
+                        <div class="logo-icon"><i class="fa-solid fa-chart-pie"></i></div>
+                        <div class="logo-text">
+                            <strong>C-DFS</strong>
+                            <span>Curriculum &amp; Future Skills</span>
+                        </div>
+                    </div>
+                </div>
+                <div class="left-body">
+                    <h2>Sistem Analisis Kompetensi Kurikulum Terintegrasi</h2>
+                    <p>Pantau gap keahlian lulusan, harmonisasikan kurikulum dengan standar industri global, dan petakan future skills secara presisi.</p>
+                </div>
+                <div class="vertical-stepper" id="global-stepper">
+                    <div class="v-step active" id="step-indicator-1">
+                        <div class="v-step-circle">1</div>
+                        <div class="v-step-text">
+                            <h4>Informasi Diri</h4>
+                            <p>Lengkapi biodata dan asal instansi</p>
+                        </div>
+                    </div>
+                    <div class="v-step" id="step-indicator-2">
+                        <div class="v-step-circle">2</div>
+                        <div class="v-step-text">
+                            <h4>Pilih Peran</h4>
+                            <p>Tentukan hak akses akun Anda</p>
+                        </div>
+                    </div>
+                    <div class="v-step" id="step-indicator-3">
+                        <div class="v-step-circle">3</div>
+                        <div class="v-step-text">
+                            <h4>Verifikasi Keamanan</h4>
+                            <p>Konfirmasi kode OTP email</p>
+                        </div>
+                    </div>
+                    <div class="v-step" id="step-indicator-4">
+                        <div class="v-step-circle">4</div>
+                        <div class="v-step-text">
+                            <h4>Registrasi Selesai</h4>
+                            <p>Akun siap digunakan</p>
+                        </div>
+                    </div>
+                </div>
+            </aside>
+
+            <main class="right-panel">
+                <div class="right-header-nav">
+                    <button class="back-btn" id="btn-back" style="visibility: hidden;">
+                        <i class="fa-solid fa-chevron-left"></i>
+                    </button>
+                    <button class="back-to-landing" id="backToLandingBtn">
+                        <i class="fa-solid fa-arrow-left"></i> Kembali ke Beranda
+                    </button>
+                </div>
+
+                <div class="form-workspace">
+
+                    <!-- LOGIN -->
+                    <div class="auth-mode-content" id="view-login">
+                        <div class="login-welcome">
+                            <h1>Selamat Datang di C-DFS</h1>
+                            <p>Platform analitik kompetensi dan masa depan untuk pendidikan yang relevan dengan kebutuhan industri.</p>
+                        </div>
+                        <form id="formLogin" action="#">
+                            <div class="form-group">
+                                <label>Email</label>
+                                <div class="input-wrapper">
+                                    <i class="fa-regular fa-envelope icon-left"></i>
+                                    <input type="email" id="loginEmail" placeholder="Masukkan email Anda" required />
+                                </div>
+                            </div>
+                            <div class="form-group">
+                                <label>Kata Sandi</label>
+                                <div class="input-wrapper">
+                                    <i class="fa-solid fa-lock icon-left"></i>
+                                    <input type="password" id="loginPassword" placeholder="Masukkan kata sandi" required />
+                                </div>
+                                <a href="#" class="forgot-link">Lupa kata sandi?</a>
+                            </div>
+                            <button type="submit" class="btn btn-primary">Masuk <i class="fa-solid fa-arrow-right"></i></button>
+                            <div class="divider">atau</div>
+                            <button type="button" class="btn btn-google">
+                                <i class="fa-brands fa-google" style="font-size:18px; color:#ea4335;"></i>
+                                Masuk dengan Google
+                            </button>
+                            <p class="login-link">
+                                Belum memiliki akun? <a id="switchToRegister">Daftar sekarang</a>
+                            </p>
+                        </form>
+                    </div>
+
+                    <!-- REGISTER STEP 1 -->
+                    <div class="auth-mode-content active" id="view-step-1">
+                        <div class="page-title-section">
+                            <h1>Registrasi Akun</h1>
+                            <p>Mulai perjalanan integrasi masa depan Anda sekarang</p>
+                        </div>
+                        <form id="formRegister" action="#">
+                            <div class="form-group">
+                                <label>Nama Lengkap</label>
+                                <div class="input-wrapper">
+                                    <i class="fa-regular fa-id-badge icon-left"></i>
+                                    <input type="text" id="regName" placeholder="Masukkan nama lengkap Anda" required />
+                                </div>
+                            </div>
+                            <div class="form-group">
+                                <label>Alamat Email Resmi</label>
+                                <div class="input-wrapper">
+                                    <i class="fa-regular fa-envelope icon-left"></i>
+                                    <input type="email" id="userEmail" placeholder="nama@instansi.ac.id" required />
+                                </div>
+                            </div>
+                            <div class="form-group">
+                                <label>Instansi / Perusahaan</label>
+                                <div class="input-wrapper">
+                                    <i class="fa-solid fa-building icon-left"></i>
+                                    <input type="text" id="regInstansi" placeholder="Nama Universitas / Perusahaan" required />
+                                </div>
+                            </div>
+                            <button type="submit" class="btn btn-primary">Lanjutkan <i class="fa-solid fa-arrow-right"></i></button>
+                        </form>
+                        <p class="login-link">
+                            Sudah memiliki akun? <a id="switchToLogin">Masuk di sini</a>
+                        </p>
+                    </div>
+
+                    <!-- REGISTER STEP 2 - Hanya 2 role -->
+                    <div class="auth-mode-content" id="view-step-2">
+                        <div class="page-title-section">
+                            <h1>Pilih Peran Anda</h1>
+                            <p>Sesuaikan hak akses aplikasi dengan fungsi dan tujuan Anda</p>
+                        </div>
+                        <form id="formRole" action="#">
+                            <div class="role-options-container">
+                                <div class="role-wrapper">
+                                    <input type="radio" name="role" id="role-admin" checked />
+                                    <label for="role-admin" class="role-card">
+                                        <div class="role-icon icon-blue"><i class="fa-solid fa-building-columns"></i></div>
+                                        <div class="role-text">
+                                            <h4>Administrator PT</h4>
+                                            <p>Kelola data institusi, kurikulum prodi, dan sinkronisasi mata kuliah.</p>
+                                        </div>
+                                        <div class="radio-circle"></div>
+                                    </label>
+                                </div>
+                                <div class="role-wrapper">
+                                    <input type="radio" name="role" id="role-dosen" />
+                                    <label for="role-dosen" class="role-card">
+                                        <div class="role-icon icon-purple"><i class="fa-solid fa-chalkboard-user"></i></div>
+                                        <div class="role-text">
+                                            <h4>Dosen / Prodi</h4>
+                                            <p>Analisis gap keahlian mata kuliah &amp; akses rekomendasi materi.</p>
+                                        </div>
+                                        <div class="radio-circle"></div>
+                                    </label>
+                                </div>
+                            </div>
+                            <div class="security-notice">
+                                <i class="fa-solid fa-shield-check"></i>
+                                <div class="security-text">
+                                    <h4>Personalisasi Dashboard</h4>
+                                    <p>Sistem akan menyesuaikan antarmuka berdasarkan peran yang Anda pilih untuk pengalaman terbaik.</p>
+                                </div>
+                            </div>
+                            <button type="submit" class="btn btn-primary">Konfirmasi Peran <i class="fa-solid fa-arrow-right"></i></button>
+                        </form>
+                    </div>
+
+                    <!-- REGISTER STEP 3 -->
+                    <div class="auth-mode-content" id="view-step-3">
+                        <div class="page-title-section">
+                            <h1>Verifikasi Keamanan</h1>
+                            <p>Masukkan 4 digit kode OTP yang kami kirimkan</p>
+                        </div>
+                        <form id="formVerify" action="#">
+                            <p style="text-align:center; font-size:14px; color:var(--text-muted); margin-top:10px;">
+                                Kode rahasia satu kali pakai telah dikirim ke:<br />
+                                <strong id="displayEmail" style="color:var(--text-main); font-weight:600;">...</strong>
+                            </p>
+                            <div class="otp-container">
+                                <input type="text" class="otp-input" maxlength="1" pattern="[0-9]*" inputmode="numeric" required />
+                                <input type="text" class="otp-input" maxlength="1" pattern="[0-9]*" inputmode="numeric" required />
+                                <input type="text" class="otp-input" maxlength="1" pattern="[0-9]*" inputmode="numeric" required />
+                                <input type="text" class="otp-input" maxlength="1" pattern="[0-9]*" inputmode="numeric" required />
+                            </div>
+                            <p style="text-align:center; font-size:13px; margin-bottom:24px; color:var(--text-muted);">
+                                Tidak menerima kode OTP? <a href="#" style="color:var(--primary); text-decoration:none; font-weight:600;">Kirim Ulang</a>
+                            </p>
+                            <button type="submit" class="btn btn-primary">Verifikasi Sekarang <i class="fa-solid fa-shield-check"></i></button>
+                        </form>
+                    </div>
+
+                    <!-- REGISTER STEP 4 -->
+                    <div class="auth-mode-content" id="view-step-4">
+                        <div class="success-container">
+                            <div class="success-icon"><i class="fa-solid fa-check"></i></div>
+                            <h2>Pendaftaran Selesai!</h2>
+                            <p>Selamat, akun Anda telah berhasil diverifikasi dan dikonfigurasi. Sekarang Anda dapat menggunakan sistem sepenuhnya.</p>
+                            <button class="btn btn-primary" id="gotoDashboardBtn">Masuk ke Dashboard <i class="fa-solid fa-right-to-bracket"></i></button>
+                        </div>
+                    </div>
+
+                </div><!-- /form-workspace -->
+            </main>
+        </div>
+    </div>
+
+    <div class="dashboard-container" id="dashboardContainer">
+        <div class="dashboard-layout">
+            <aside class="sidebar">
+                <div class="sidebar-header">
+                    <div class="logo-icon"><i class="fa-solid fa-chart-pie"></i></div>
+                    <div class="logo-text">
+                        <strong>C-DFS</strong>
+                        <span>Competency Driven<br />Future Skills</span>
+                    </div>
+                </div>
+
+                <nav class="sidebar-nav">
+                    <a class="nav-item active" data-target="view-dashboard"><i class="fa-solid fa-house"></i> <span>Dashboard</span></a>
+                    <a class="nav-item" data-target="view-industri"><i class="fa-solid fa-briefcase"></i> <span>Kebutuhan Industri</span></a>
+                    <a class="nav-item" data-target="view-gap"><i class="fa-solid fa-users-viewfinder"></i> <span>Analisis Gap</span></a>
+                    <a class="nav-item" data-target="view-future"><i class="fa-solid fa-bolt"></i> <span>Future Skills</span></a>
+                    <a class="nav-item" data-target="view-rekomendasi"><i class="fa-regular fa-thumbs-up"></i> <span>Rekomendasi Kurikulum</span></a>
+                    <a class="nav-item" data-target="view-kurikulum"><i class="fa-solid fa-book-open"></i> <span>Kurikulum / Peta</span></a>
+                    <a class="nav-item" data-target="view-tracer"><i class="fa-solid fa-user-graduate"></i> <span>Tracer Study</span></a>
+                    <a class="nav-item" data-target="view-laporan"><i class="fa-regular fa-file-lines"></i> <span>Laporan</span></a>
+                </nav>
+
+                <div class="sidebar-footer">
+                    <div class="data-source">
+                        <p class="source-title">Sumber Data</p>
+                        <p class="source-desc">Data diambil dari laporan Future of Jobs WEF 2023, LinkedIn, JobStreet Insights, serta sumber terpercaya lainnya.</p>
+                        <div class="source-logos">
+                            <span style="color: #000; font-weight:bold; font-size:10px;"><i class="fa-solid fa-globe"></i> WEF</span>
+                            <span style="color: #1c3faa; font-weight:bold;"><i class="fa-solid fa-briefcase"></i> JobStreet</span>
+                            <span style="color: #0a66c2; font-weight:bold;"><i class="fa-brands fa-linkedin"></i> LinkedIn</span>
+                            <span style="color: #e5252a; font-weight:bold;"><i class="fa-solid fa-star"></i> glints</span>
+                        </div>
+                        <span class="source-update">Terakhir Diperbarui: 19 Mei 2026</span>
+                    </div>
+                </div>
+            </aside>
+
+            <main class="main-content">
+
+                <div id="view-dashboard" class="view-section active">
+                    <header class="top-header">
+                        <div class="header-left">
+                            <h1>Dashboard</h1>
+                            <p>Ringkasan analisis keselarasan kurikulum dengan kebutuhan industri</p>
+                        </div>
+                        <div class="header-right">
+                            <div class="date-picker-wrapper">
+                                <span class="date-picker-label">Periode Analisis</span>
+                                <div class="date-picker">
+                                    <i class="fa-regular fa-calendar"></i>
+                                    <input type="date" id="dashDateStart" />
+                                    <span>-</span>
+                                    <input type="date" id="dashDateEnd" />
+                                    <i class="fa-solid fa-chevron-down ms-2"></i>
+                                </div>
+                            </div>
+                            <div class="header-actions">
+                                <div class="user-profile" id="userProfile">
+                                    <div class="avatar"><i class="fa-solid fa-user"></i></div>
+                                    <span class="user-name" id="dashUserName">Admin PT</span>
+                                    <i class="fa-solid fa-chevron-down" style="font-size:10px; color:var(--text-muted); cursor:pointer;"></i>
+                                    <div class="dropdown-menu" id="dropdownMenu">
+                                        <a href="#" id="logoutBtn"><i class="fa-solid fa-right-from-bracket"></i> Logout</a>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </header>
+
+                    <div class="dashboard-body">
+                        <div class="stats-grid">
+                            <div class="stat-card"><div class="stat-icon bg-blue-light"><i class="fa-solid fa-building-columns"></i></div><div class="stat-info"><p class="stat-label">Program Studi Dianalisis</p><h3 class="stat-value num-animate">24</h3><p class="stat-desc">Total prodi yang dievaluasi</p></div></div>
+                            <div class="stat-card"><div class="stat-icon bg-blue-light"><i class="fa-solid fa-briefcase"></i></div><div class="stat-info"><p class="stat-label">Kompetensi Industri Teridentifikasi</p><h3 class="stat-value num-animate">16</h3><p class="stat-desc">Berdasarkan 25.842 lowongan</p></div></div>
+                            <div class="stat-card"><div class="stat-icon bg-green-light"><i class="fa-solid fa-circle-check"></i></div><div class="stat-info"><p class="stat-label">Tingkat Keselarasan Kurikulum</p><h3 class="stat-value num-animate">70<span>%</span></h3><p class="stat-desc">Rata-rata keselarasan</p></div></div>
+                            <div class="stat-card"><div class="stat-icon bg-orange-light"><i class="fa-solid fa-lightbulb"></i></div><div class="stat-info"><p class="stat-label">Rekomendasi Kurikulum Baru</p><h3 class="stat-value num-animate">5</h3><p class="stat-desc">Perlu penambahan / penyesuaian</p></div></div>
+                        </div>
+
+                        <div class="charts-grid">
+                            <div class="chart-card flex-1">
+                                <div class="card-header-flex">
+                                    <h3 class="card-title">Keselarasan Kurikulum dengan Industri</h3>
+                                    <div class="custom-legend" style="flex-direction: column; align-items: flex-start; gap: 8px;">
+                                        <div class="legend-item"><div class="dot dot-green"></div> Sudah Selaras <strong style="margin-left:10px;color:#1e293b;">70%</strong></div>
+                                        <div class="legend-item"><div class="dot dot-orange"></div> Sedang Dikembangkan <strong style="margin-left:10px;color:#1e293b;">20%</strong></div>
+                                        <div class="legend-item"><div class="dot dot-red"></div> Perlu Ditingkatkan <strong style="margin-left:10px;color:#1e293b;">10%</strong></div>
+                                    </div>
+                                </div>
+                                <div class="canvas-container donut-container">
+                                    <canvas id="alignmentDonutChart"></canvas>
+                                    <div class="donut-center-text"><strong>70%</strong><span>Keselarasan</span></div>
+                                </div>
+                            </div>
+                            <div class="chart-card flex-1">
+                                <div class="card-header-flex">
+                                    <h3 class="card-title">Rekomendasi Prioritas</h3>
+                                    <button class="icon-btn-small"><i class="fa-solid fa-ellipsis"></i></button>
+                                </div>
+                                <div class="rekom-list">
+                                    <div class="rekom-item"><i class="fa-solid fa-plus-circle"></i><span>Tambahkan mata kuliah Data Analytics Lanjutan</span><span class="badge badge-red">Tinggi</span></div>
+                                    <div class="rekom-item"><i class="fa-solid fa-rotate"></i><span>Perbarui kurikulum Sertifikasi Cloud Computing</span><span class="badge badge-orange">Sedang</span></div>
+                                    <div class="rekom-item"><i class="fa-solid fa-pen-ruler"></i><span>Kembangkan modul Digital Marketing Strategy</span><span class="badge badge-green">Rendah</span></div>
+                                    <div class="rekom-item"><i class="fa-solid fa-shield-halved"></i><span>Tambahkan materi Cybersecurity Essentials</span><span class="badge badge-red">Tinggi</span></div>
+                                </div>
+                                <a href="#" class="btn-link-blue">Lihat Semua Rekomendasi <i class="fa-solid fa-arrow-right ms-2"></i></a>
+                            </div>
+                        </div>
+
+                        <div class="table-card">
+                            <div class="card-header-flex"><h3 class="card-title">Ringkasan Kesenjangan per Program Studi</h3><button class="btn-outline-blue" style="margin:0;">Lihat Semua <i class="fa-solid fa-arrow-right"></i></button></div>
+                            <div class="table-responsive">
+                                <table class="data-table">
+                                    <thead><tr><th>Program Studi</th><th>Jumlah Kompetensi</th><th>Tingkat Keselarasan</th><th>Status</th></tr></thead>
+                                    <tbody>
+                                        <tr><td><strong>Sistem Informasi</strong></td><td>24</td><td><span class="badge badge-green">78%</span></td><td><span class="badge badge-green">Selaras</span></td></tr>
+                                        <tr><td><strong>Teknik Informatika</strong></td><td>22</td><td><span class="badge badge-orange">65%</span></td><td><span class="badge badge-orange">Sedang</span></td></tr>
+                                        <tr><td><strong>Manajemen</strong></td><td>18</td><td><span class="badge badge-red">52%</span></td><td><span class="badge badge-red">Perlu Perbaikan</span></td></tr>
+                                        <tr><td><strong>Akuntansi</strong></td><td>20</td><td><span class="badge badge-green">74%</span></td><td><span class="badge badge-green">Selaras</span></td></tr>
+                                        <tr><td><strong>Desain Komunikasi Visual</strong></td><td>16</td><td><span class="badge badge-orange">60%</span></td><td><span class="badge badge-orange">Sedang</span></td></tr>
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- ========================================================== -->
+                <!-- Halaman 2: KEBUTUHAN INDUSTRI                              -->
+                <!-- ========================================================== -->
+                <div id="view-industri" class="view-section">
+                    <header class="top-header">
+                        <div class="header-left"><h1>Kebutuhan Industri</h1><p>Analisis kebutuhan kompetensi berdasarkan data lowongan kerja terbaru</p></div>
+                        <div class="header-right">
+                            <div class="date-picker">
+                                <i class="fa-regular fa-calendar"></i>
+                                <input type="date" id="industriDate" />
+                                <i class="fa-solid fa-chevron-down ms-2"></i>
+                            </div>
+                            <div class="header-actions">
+                                <div class="user-profile" id="userProfile2">
+                                    <div class="avatar"><i class="fa-solid fa-user"></i></div>
+                                    <span class="user-name">Admin PT</span>
+                                    <i class="fa-solid fa-chevron-down" style="font-size:10px; color:var(--text-muted); cursor:pointer;"></i>
+                                    <div class="dropdown-menu"><a href="#" class="logout-btn"><i class="fa-solid fa-right-from-bracket"></i> Logout</a></div>
+                                </div>
+                            </div>
+                        </div>
+                    </header>
+                    <div class="dashboard-body">
+                        <div class="stats-grid">
+                            <div class="stat-card"><div class="stat-icon bg-blue-50 text-blue"><i class="fa-solid fa-briefcase"></i></div><div class="stat-info"><p class="stat-label">Total Lowongan</p><h3 class="stat-value num-animate">25.842</h3><p class="stat-trend positive"><i class="fa-solid fa-arrow-trend-up"></i> +12,4%</p></div></div>
+                            <div class="stat-card"><div class="stat-icon bg-blue-50 text-blue"><i class="fa-regular fa-building"></i></div><div class="stat-info"><p class="stat-label">Perusahaan Aktif</p><h3 class="stat-value num-animate">8.153</h3><p class="stat-trend positive"><i class="fa-solid fa-arrow-trend-up"></i> +8,7%</p></div></div>
+                            <div class="stat-card"><div class="stat-icon bg-blue-50 text-blue"><i class="fa-solid fa-chart-pie"></i></div><div class="stat-info"><p class="stat-label">Bidang Pekerjaan</p><h3 class="stat-value num-animate">28</h3><p class="stat-trend neutral">Stabil</p></div></div>
+                            <div class="stat-card"><div class="stat-icon bg-green-50 text-green"><i class="fa-solid fa-money-bill-wave"></i></div><div class="stat-info"><p class="stat-label">Rata-rata Gaji</p><h3 class="stat-value num-animate">Rp 7.842.000</h3><p class="stat-trend positive"><i class="fa-solid fa-arrow-trend-up"></i> +5,1%</p></div></div>
+                        </div>
+                        <div class="charts-grid">
+                            <div class="chart-card flex-2"><div class="card-header-flex"><h3 class="card-title">Top 10 Skill yang Paling Dibutuhkan</h3><button class="icon-btn-small"><i class="fa-solid fa-ellipsis"></i></button></div><div class="canvas-container"><canvas id="skillsBarChart"></canvas></div></div>
+                            <div class="chart-card flex-1"><div class="card-header-flex"><h3 class="card-title">Sumber Lowongan</h3><button class="icon-btn-small"><i class="fa-solid fa-ellipsis"></i></button></div><div class="canvas-container donut-container"><canvas id="sourceDonutChart"></canvas><div class="donut-center-text"><strong style="font-size:24px;">25.842</strong><span>Total</span></div></div></div>
+                        </div>
+                        <div class="table-card">
+                            <div class="card-header-flex"><h3 class="card-title">Kebutuhan Berdasarkan Bidang Pekerjaan</h3><button class="btn-outline-blue" style="margin:0;">Lihat Semua <i class="fa-solid fa-arrow-right"></i></button></div>
+                            <div class="table-responsive">
+                                <table class="data-table">
+                                    <thead><tr><th>Bidang Pekerjaan</th><th>Total Lowongan</th><th>Persentase</th><th>Rata-rata Gaji</th></tr></thead>
+                                    <tbody>
+                                        <tr><td><strong>Digital Marketing</strong></td><td>3.892</td><td><span class="badge badge-blue">15,1%</span></td><td><strong>Rp 6.800.000</strong></td></tr>
+                                        <tr><td><strong>Data / Business Analyst</strong></td><td>3.215</td><td><span class="badge badge-blue">12,4%</span></td><td><strong>Rp 8.500.000</strong></td></tr>
+                                        <tr><td><strong>IT / Software Dev</strong></td><td>3.108</td><td><span class="badge badge-blue">12,0%</span></td><td><strong>Rp 9.200.000</strong></td></tr>
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- ========================================================== -->
+                <!-- Halaman 3: ANALISIS GAP                                     -->
+                <!-- ========================================================== -->
+                <div id="view-gap" class="view-section">
+                    <header class="top-header">
+                        <div class="header-left"><h1>Analisis Gap Kompetensi</h1><p>Perbandingan kompetensi industri dengan kompetensi yang dimiliki saat ini</p></div>
+                        <div class="header-right">
+                            <div class="date-picker-wrapper"><span class="date-picker-label">Periode Analisis</span>
+                                <div class="date-picker">
+                                    <i class="fa-regular fa-calendar"></i>
+                                    <input type="date" id="gapDateStart" />
+                                    <span>-</span>
+                                    <input type="date" id="gapDateEnd" />
+                                    <i class="fa-solid fa-chevron-down ms-2"></i>
+                                </div>
+                            </div>
+                            <div class="header-actions">
+                                <div class="user-profile" id="userProfile3">
+                                    <div class="avatar"><i class="fa-solid fa-user"></i></div>
+                                    <span class="user-name">Dosen / Prodi</span>
+                                    <i class="fa-solid fa-chevron-down" style="font-size:10px; color:var(--text-muted); cursor:pointer;"></i>
+                                    <div class="dropdown-menu"><a href="#" class="logout-btn"><i class="fa-solid fa-right-from-bracket"></i> Logout</a></div>
+                                </div>
+                            </div>
+                        </div>
+                    </header>
+                    <div class="dashboard-body">
+                        <div class="stats-grid">
+                            <div class="stat-card"><div class="stat-icon bg-blue-light"><i class="fa-solid fa-briefcase"></i></div><div class="stat-info"><p class="stat-label">Total Kompetensi Industri</p><h3 class="stat-value num-animate">120</h3><p class="stat-desc">Berdasarkan 25.842 lowongan</p></div></div>
+                            <div class="stat-card"><div class="stat-icon bg-green-light"><i class="fa-solid fa-book-open"></i></div><div class="stat-info"><p class="stat-label">Kompetensi yang Dimiliki</p><h3 class="stat-value num-animate">85</h3><p class="stat-desc">Berdasarkan kurikulum saat ini</p></div></div>
+                            <div class="stat-card"><div class="stat-icon bg-orange-light"><i class="fa-solid fa-arrow-trend-up"></i></div><div class="stat-info"><p class="stat-label">Kompetensi Sesuai</p><h3 class="stat-value num-animate">58 <span>(48,3%)</span></h3><p class="stat-desc">Sudah sesuai kebutuhan</p></div></div>
+                            <div class="stat-card"><div class="stat-icon bg-red-light"><i class="fa-solid fa-bullseye"></i></div><div class="stat-info"><p class="stat-label">Kompetensi Gap</p><h3 class="stat-value num-animate">62 <span class="text-red">(51,7%)</span></h3><p class="stat-desc">Perlu penguatan / pengembangan</p></div></div>
+                        </div>
+                        <div class="charts-grid">
+                            <div class="chart-card flex-1"><div class="card-header-flex"><h3 class="card-title">Ringkasan Gap</h3><div class="custom-legend" style="flex-direction:column;align-items:flex-start;gap:8px;"><div class="legend-item"><div class="dot dot-green"></div> Sesuai <strong style="margin-left:10px;color:#1e293b;">48,3%</strong></div><div class="legend-item"><div class="dot dot-red"></div> Gap <strong style="margin-left:23px;color:#1e293b;">51,7%</strong></div></div></div><div class="canvas-container donut-container"><canvas id="gapDonutChart"></canvas><div class="donut-center-text"><strong>51,7%</strong><span>Gap</span></div></div></div>
+                            <div class="chart-card flex-2"><div class="card-header-flex"><h3 class="card-title">Gap per Kategori</h3><div class="custom-legend"><div class="legend-item"><div class="dot dot-green"></div> Sesuai</div><div class="legend-item"><div class="dot dot-red"></div> Gap</div></div></div><div class="canvas-container"><canvas id="gapStackedBarChart"></canvas></div></div>
+                        </div>
+                        <div class="table-card">
+                            <h3 class="card-title mb-4">Detail Gap Kompetensi</h3>
+                            <div class="table-responsive">
+                                <table class="data-table">
+                                    <thead><tr><th style="width:50px;" class="text-center">No</th><th>Kompetensi</th><th>Kategori</th><th class="text-center">Gap</th><th class="text-center">Level Gap</th><th>Rekomendasi</th></tr></thead>
+                                    <tbody>
+                                        <tr><td class="text-center">1</td><td><strong>Data Analysis</strong></td><td>Data Skills</td><td class="text-center text-red" style="font-weight:700;">-18,4%</td><td class="text-center"><span class="badge badge-red">Tinggi</span></td><td>Perlu penguatan</td></tr>
+                                        <tr><td class="text-center">2</td><td><strong>Digital Marketing</strong></td><td>Marketing Skills</td><td class="text-center text-red" style="font-weight:700;">-26,1%</td><td class="text-center"><span class="badge badge-red">Tinggi</span></td><td>Perlu penguatan</td></tr>
+                                        <tr><td class="text-center">3</td><td><strong>Problem Solving</strong></td><td>Soft Skills</td><td class="text-center text-green" style="font-weight:700;">-9,2%</td><td class="text-center"><span class="badge badge-green">Rendah</span></td><td>Pertahankan</td></tr>
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- ========================================================== -->
+                <!-- Halaman 4: FUTURE SKILLS                                    -->
+                <!-- ========================================================== -->
+                <div id="view-future" class="view-section">
+                    <header class="top-header">
+                        <div class="header-left"><h1>Future Skills Forecasting</h1><p>Prediksi keterampilan yang akan paling dibutuhkan di masa depan berdasarkan tren industri dan data pasar kerja.</p></div>
+                        <div class="header-right">
+                            <div class="date-picker-wrapper"><span class="date-picker-label">Periode Forecasting</span>
+                                <div class="date-picker">
+                                    <i class="fa-regular fa-calendar"></i>
+                                    <input type="date" id="futureDateStart" />
+                                    <span>-</span>
+                                    <input type="date" id="futureDateEnd" />
+                                    <i class="fa-solid fa-chevron-down ms-2"></i>
+                                </div>
+                            </div>
+                            <div class="header-actions">
+                                <div class="user-profile" id="userProfile4">
+                                    <div class="avatar"><i class="fa-solid fa-user"></i></div>
+                                    <span class="user-name">Dosen / Prodi</span>
+                                    <i class="fa-solid fa-chevron-down" style="font-size:10px; color:var(--text-muted); cursor:pointer;"></i>
+                                    <div class="dropdown-menu"><a href="#" class="logout-btn"><i class="fa-solid fa-right-from-bracket"></i> Logout</a></div>
+                                </div>
+                            </div>
+                        </div>
+                    </header>
+                    <div class="dashboard-body">
+                        <div class="stats-grid">
+                            <div class="stat-card"><div class="stat-icon bg-blue-light text-blue"><i class="fa-solid fa-arrow-trend-up"></i></div><div class="stat-info"><p class="stat-label">Total Future Skills</p><h3 class="stat-value num-animate">50</h3><p class="stat-desc">Keterampilan masa depan</p></div></div>
+                            <div class="stat-card"><div class="stat-icon bg-green-light text-green"><i class="fa-solid fa-arrow-trend-up"></i></div><div class="stat-info"><p class="stat-label">Rata-rata Pertumbuhan</p><h3 class="stat-value num-animate">27,4%</h3><p class="stat-desc">CAGR 2025-2030</p></div></div>
+                            <div class="stat-card"><div class="stat-icon bg-orange-light text-orange"><i class="fa-solid fa-briefcase"></i></div><div class="stat-info"><p class="stat-label">Peningkatan Tertinggi</p><h3 class="stat-value" style="font-size:18px;">AI &amp; Big Data</h3><p class="stat-desc text-green" style="font-weight:600;">(71,8%)</p></div></div>
+                            <div class="stat-card"><div class="stat-icon bg-red-light text-red"><i class="fa-solid fa-users"></i></div><div class="stat-info"><p class="stat-label">Sumber Data</p><h3 class="stat-value num-animate">5</h3><p class="stat-desc">Lembaga &amp; Platform</p></div></div>
+                        </div>
+                        <div class="charts-grid">
+                            <div class="chart-card flex-1">
+                                <h3 class="card-title mb-4">Top 10 Future Skills (Pertumbuhan Tertinggi)</h3>
+                                <div class="top-skills-list">
+                                    <div class="skill-item" style="color:var(--text-muted);font-weight:600;margin-bottom:4px;"><div class="skill-no">No</div><div class="skill-name">Future Skills</div><div class="skill-bar-wrapper"></div><div class="skill-percent" style="width:auto;">Pertumbuhan</div></div>
+                                    <div class="skill-item"><div class="skill-no">1</div><div class="skill-name">AI &amp; Big Data</div><div class="skill-bar-wrapper"><div class="skill-bar" style="width:100%;"></div></div><div class="skill-percent">71,8%</div></div>
+                                    <div class="skill-item"><div class="skill-no">2</div><div class="skill-name">Cybersecurity</div><div class="skill-bar-wrapper"><div class="skill-bar" style="width:85%;"></div></div><div class="skill-percent">61,3%</div></div>
+                                    <div class="skill-item"><div class="skill-no">3</div><div class="skill-name">Green Economy</div><div class="skill-bar-wrapper"><div class="skill-bar" style="width:80%;"></div></div><div class="skill-percent">58,7%</div></div>
+                                    <div class="skill-item"><div class="skill-no">4</div><div class="skill-name">Digital Marketing</div><div class="skill-bar-wrapper"><div class="skill-bar" style="width:72%;"></div></div><div class="skill-percent">52,4%</div></div>
+                                    <div class="skill-item"><div class="skill-no">5</div><div class="skill-name">Automation &amp; Robotics</div><div class="skill-bar-wrapper"><div class="skill-bar" style="width:65%;"></div></div><div class="skill-percent">48,6%</div></div>
+                                    <div class="skill-item"><div class="skill-no">6</div><div class="skill-name">Data Analytics</div><div class="skill-bar-wrapper"><div class="skill-bar" style="width:62%;"></div></div><div class="skill-percent">46,3%</div></div>
+                                    <div class="skill-item"><div class="skill-no">7</div><div class="skill-name">Cloud Computing</div><div class="skill-bar-wrapper"><div class="skill-bar" style="width:60%;"></div></div><div class="skill-percent">45,1%</div></div>
+                                    <div class="skill-item"><div class="skill-no">8</div><div class="skill-name">Product Management</div><div class="skill-bar-wrapper"><div class="skill-bar" style="width:55%;"></div></div><div class="skill-percent">41,7%</div></div>
+                                    <div class="skill-item"><div class="skill-no">9</div><div class="skill-name">UX/UI Design</div><div class="skill-bar-wrapper"><div class="skill-bar" style="width:50%;"></div></div><div class="skill-percent">38,9%</div></div>
+                                    <div class="skill-item"><div class="skill-no">10</div><div class="skill-name">Leadership</div><div class="skill-bar-wrapper"><div class="skill-bar" style="width:48%;"></div></div><div class="skill-percent">37,8%</div></div>
+                                </div>
+                                <a href="#" class="btn-link-blue">Lihat Semua Future Skills <i class="fa-solid fa-arrow-right ms-2"></i></a>
+                            </div>
+                            <div class="chart-card flex-2"><h3 class="card-title mb-4">Tren Pertumbuhan Future Skills (2025-2030)</h3><div class="canvas-container"><canvas id="trendLineChart"></canvas></div></div>
+                        </div>
+                        <div class="table-card">
+                            <h3 class="card-title mb-4">Detail Future Skills Forecasting</h3>
+                            <div class="table-responsive">
+                                <table class="data-table">
+                                    <thead><tr><th class="text-center" style="width:50px;">No</th><th>Future Skills</th><th>Kategori</th><th class="text-center">Permintaan 2025</th><th class="text-center">Prediksi 2030</th><th class="text-center">Pertumbuhan (2025-2030)</th><th class="text-center">Tingkat Prioritas</th></tr></thead>
+                                    <tbody>
+                                        <tr><td class="text-center">1</td><td><strong>AI &amp; Big Data</strong></td><td>Technology Skills</td><td class="text-center">18,2%</td><td class="text-center">31,3%</td><td class="text-center" style="color:var(--match-green);font-weight:700;">+71,8%</td><td class="text-center"><span class="badge badge-green">Sangat Tinggi</span></td></tr>
+                                        <tr><td class="text-center">2</td><td><strong>Cybersecurity</strong></td><td>Technology Skills</td><td class="text-center">12,4%</td><td class="text-center">20,0%</td><td class="text-center" style="color:var(--match-green);font-weight:700;">+61,3%</td><td class="text-center"><span class="badge badge-green">Sangat Tinggi</span></td></tr>
+                                        <tr><td class="text-center">3</td><td><strong>Green Economy</strong></td><td>Human Skills</td><td class="text-center">8,7%</td><td class="text-center">13,8%</td><td class="text-center" style="color:var(--warn-orange);font-weight:700;">+58,7%</td><td class="text-center"><span class="badge badge-orange">Tinggi</span></td></tr>
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- ========================================================== -->
+                <!-- Halaman 5: REKOMENDASI KURIKULUM                           -->
+                <!-- ========================================================== -->
+                <div id="view-rekomendasi" class="view-section">
+                    <header class="top-header">
+                        <div class="header-left"><h1>Rekomendasi Kurikulum</h1><p>Rekomendasi mata kuliah, modul pembelajaran, atau materi berdasarkan kebutuhan industri dan hasil analisis gap kompetensi.</p></div>
+                        <div class="header-right">
+                            <button class="btn-outline-blue" id="unduhRekomendasiBtn"><i class="fa-solid fa-download"></i> Unduh Rekomendasi</button>
+                            <div class="header-actions">
+                                <div class="user-profile" id="userProfile5">
+                                    <div class="avatar"><i class="fa-solid fa-user"></i></div>
+                                    <span class="user-name">Dosen / Prodi</span>
+                                    <i class="fa-solid fa-chevron-down" style="font-size:10px; color:var(--text-muted); cursor:pointer;"></i>
+                                    <div class="dropdown-menu"><a href="#" class="logout-btn"><i class="fa-solid fa-right-from-bracket"></i> Logout</a></div>
+                                </div>
+                            </div>
+                        </div>
+                    </header>
+                    <div class="dashboard-body">
+                        <div class="stats-grid">
+                            <div class="stat-card" style="align-items:center;"><div class="stat-icon bg-blue-light text-blue"><i class="fa-solid fa-book-open"></i></div><div class="stat-info"><p class="stat-label">Mata Kuliah Direkomendasikan</p><h3 class="stat-value num-animate">18</h3><p class="stat-desc">12 baru, 6 penyesuaian</p></div></div>
+                            <div class="stat-card" style="align-items:center;"><div class="stat-icon bg-green-light text-green"><i class="fa-solid fa-book"></i></div><div class="stat-info"><p class="stat-label">Modul Pembelajaran</p><h3 class="stat-value num-animate">36</h3><p class="stat-desc">24 baru, 12 penyesuaian</p></div></div>
+                            <div class="stat-card" style="align-items:center;"><div class="stat-icon bg-orange-light text-orange"><i class="fa-solid fa-file-lines"></i></div><div class="stat-info"><p class="stat-label">Materi / Topik</p><h3 class="stat-value num-animate">142</h3><p class="stat-desc">Topik penting untuk dipelajari</p></div></div>
+                            <div class="stat-card" style="align-items:center;"><div class="stat-icon bg-blue-light" style="background:#f3e8ff;color:#a855f7;"><i class="fa-solid fa-arrow-trend-up"></i></div><div class="stat-info"><p class="stat-label">Tingkat Kesesuaian</p><h3 class="stat-value num-animate">76%</h3><p class="stat-desc">Kurikulum saat ini</p></div></div>
+                        </div>
+                        <div class="table-card">
+                            <h3 class="card-title mb-4">Rekomendasi Mata Kuliah</h3>
+                            <div class="table-responsive">
+                                <table class="data-table">
+                                    <thead><tr><th class="text-center" style="width:40px;">No</th><th>Mata Kuliah</th><th>Kategori Kompetensi</th><th class="text-center">Tingkat Prioritas</th><th style="width:25%;">Alasan Rekomendasi</th><th class="text-center">Sumber Data</th><th class="text-center">Tingkat Kebutuhan<br><span style="font-size:10px;font-weight:400;">(2025)</span></th><th class="text-center">Gap Kompetensi</th><th class="text-center">Aksi</th></tr></thead>
+                                    <tbody>
+                                        <tr><td class="text-center">1</td><td><strong>Data Analytics</strong></td><td>Data Skills</td><td class="text-center"><span class="badge badge-green">Sangat Tinggi</span></td><td><span class="desc-text">Permintaan naik 46% dalam 2 tahun terakhir di Indonesia</span></td><td class="text-center source-mini-icons"><i class="fa-brands fa-linkedin text-blue"></i><i class="fa-solid fa-briefcase text-blue"></i></td><td class="text-center font-weight-bold">12.458</td><td class="text-center text-red" style="font-weight:600;">-18,4%</td><td class="text-center"><a href="#" class="btn-detail">Detail</a></td></tr>
+                                        <tr><td class="text-center">2</td><td><strong>Machine Learning Fundamentals</strong></td><td>Technology Skills</td><td class="text-center"><span class="badge badge-green">Sangat Tinggi</span></td><td><span class="desc-text">Termasuk 5 besar skill dengan pertumbuhan tercepat (61%)</span></td><td class="text-center source-mini-icons"><i class="fa-brands fa-linkedin text-blue"></i><i class="fa-solid fa-briefcase text-blue"></i><i class="fa-solid fa-star text-orange"></i></td><td class="text-center font-weight-bold">8.732</td><td class="text-center text-red" style="font-weight:600;">-22,7%</td><td class="text-center"><a href="#" class="btn-detail">Detail</a></td></tr>
+                                    </tbody>
+                                </table>
+                            </div>
+                            <a href="#" class="btn-link-blue">Lihat Semua Rekomendasi Mata Kuliah <i class="fa-solid fa-arrow-right ms-2"></i></a>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- ========================================================== -->
+                <!-- Halaman 6: KURIKULUM / PETA KOMPETENSI                     -->
+                <!-- ========================================================== -->
+                <div id="view-kurikulum" class="view-section">
+                    <header class="top-header">
+                        <div class="header-left"><h1>Kurikulum / Peta Kompetensi</h1><p>Peta kompetensi yang relevan dengan kebutuhan industri &amp; masa depan</p></div>
+                        <div class="header-right">
+                            <div class="date-picker-wrapper"><span class="date-picker-label">Periode Analisis</span>
+                                <div class="date-picker">
+                                    <i class="fa-regular fa-calendar"></i>
+                                    <input type="date" id="kurikulumDateStart" />
+                                    <span>-</span>
+                                    <input type="date" id="kurikulumDateEnd" />
+                                    <i class="fa-solid fa-chevron-down ms-2"></i>
+                                </div>
+                            </div>
+                            <div class="header-actions">
+                                <div class="user-profile" id="userProfile6">
+                                    <div class="avatar"><i class="fa-solid fa-user"></i></div>
+                                    <span class="user-name">Admin PT</span>
+                                    <i class="fa-solid fa-chevron-down" style="font-size:10px; color:var(--text-muted); cursor:pointer;"></i>
+                                    <div class="dropdown-menu"><a href="#" class="logout-btn"><i class="fa-solid fa-right-from-bracket"></i> Logout</a></div>
+                                </div>
+                            </div>
+                        </div>
+                    </header>
+                    <div class="dashboard-body">
+                        <div class="stats-grid">
+                            <div class="stat-card"><div class="stat-icon bg-blue-light"><i class="fa-solid fa-briefcase"></i></div><div class="stat-info"><p class="stat-label">Total Kompetensi Industri</p><h3 class="stat-value num-animate">120</h3><p class="stat-desc">Berdasarkan 25.842 lowongan</p></div></div>
+                            <div class="stat-card"><div class="stat-icon bg-green-light"><i class="fa-solid fa-book-open"></i></div><div class="stat-info"><p class="stat-label">Kompetensi di Kurikulum Saat Ini</p><h3 class="stat-value num-animate">85 <span>(70,8%)</span></h3><p class="stat-desc">Sudah tercakup</p></div></div>
+                            <div class="stat-card"><div class="stat-icon bg-orange-light"><i class="fa-solid fa-arrow-trend-up"></i></div><div class="stat-info"><p class="stat-label">Kompetensi Perlu Diperkuat</p><h3 class="stat-value num-animate">22 <span>(18,3%)</span></h3><p class="stat-desc">Perlu penguatan</p></div></div>
+                            <div class="stat-card"><div class="stat-icon bg-red-light"><i class="fa-solid fa-plus-circle"></i></div><div class="stat-info"><p class="stat-label">Kompetensi Baru</p><h3 class="stat-value num-animate">13 <span>(10,9%)</span></h3><p class="stat-desc">Perlu penambahan</p></div></div>
+                        </div>
+                        <div class="charts-grid">
+                            <div class="chart-card flex-1"><div class="card-header-flex"><h3 class="card-title">Peta Kompetensi per Domain</h3></div><div class="canvas-container"><canvas id="domainRadarChart"></canvas></div></div>
+                            <div class="chart-card flex-2"><div class="card-header-flex"><h3 class="card-title">Pemetaan Kompetensi (Kurikulum vs Industri)</h3><div class="custom-legend"><div class="legend-item"><div class="dot dot-blue"></div> Kurikulum</div><div class="legend-item"><div class="dot dot-green"></div> Industri</div></div></div><div class="canvas-container"><canvas id="kurikulumVsIndustriChart"></canvas></div></div>
+                        </div>
+                        <div class="table-card">
+                            <div class="card-header-flex"><h3 class="card-title">Peta Kompetensi Detail (Top Kompetensi Prioritas)</h3><button class="btn-outline-blue" style="margin:0;">Lihat Detail Pemetaan <i class="fa-solid fa-arrow-right"></i></button></div>
+                            <div class="table-responsive">
+                                <table class="data-table">
+                                    <thead><tr><th class="text-center" style="width:40px;">No</th><th>Kompetensi</th><th>Domain</th><th class="text-center">Tingkat Kebutuhan (Industri)</th><th class="text-center">Kompetensi di Kurikulum Saat Ini</th><th class="text-center">Gap</th><th class="text-center">Prioritas</th><th>Rekomendasi</th></tr></thead>
+                                    <tbody>
+                                        <tr><td class="text-center">1</td><td><strong>Data Analytics</strong></td><td>Data &amp; Analytics</td><td class="text-center font-weight-bold">12.458 lowongan</td><td class="text-center"><span class="badge badge-orange">Pemula (80%)</span></td><td class="text-center text-red" style="font-weight:700;">-18,4%</td><td class="text-center"><span class="badge badge-green">Sangat Tinggi</span></td><td>Perlu penambahan mata kuliah &amp; modul</td></tr>
+                                        <tr><td class="text-center">2</td><td><strong>SQL &amp; Database Management</strong></td><td>Data &amp; Analytics</td><td class="text-center font-weight-bold">8.732 lowongan</td><td class="text-center"><span class="badge badge-orange">Sedang (60%)</span></td><td class="text-center text-red" style="font-weight:700;">-12,8%</td><td class="text-center"><span class="badge badge-green">Sangat Tinggi</span></td><td>Perlu penguatan materi praktikum</td></tr>
+                                        <tr><td class="text-center">3</td><td><strong>Python Programming</strong></td><td>Software Development</td><td class="text-center font-weight-bold">11.976 lowongan</td><td class="text-center"><span class="badge badge-green">Tinggi (60%)</span></td><td class="text-center text-green" style="font-weight:700;">-4,2%</td><td class="text-center"><span class="badge badge-orange">Sedang</span></td><td>Pertahankan &amp; update materi</td></tr>
+                                        <tr><td class="text-center">4</td><td><strong>Cybersecurity Fundamentals</strong></td><td>Cybersecurity</td><td class="text-center font-weight-bold">6.921 lowongan</td><td class="text-center"><span class="badge badge-red">Pemula (25%)</span></td><td class="text-center text-red" style="font-weight:700;">-25,6%</td><td class="text-center"><span class="badge badge-green">Sangat Tinggi</span></td><td>Perlu penambahan mata kuliah baru</td></tr>
+                                        <tr><td class="text-center">5</td><td><strong>Cloud Computing (AWS/GCP)</strong></td><td>Digital Skills &amp; Tools</td><td class="text-center font-weight-bold">5.643 lowongan</td><td class="text-center"><span class="badge badge-red">Pemula (30%)</span></td><td class="text-center text-red" style="font-weight:700;">-27,1%</td><td class="text-center"><span class="badge badge-green">Sangat Tinggi</span></td><td>Perlu penambahan mata kuliah baru</td></tr>
+                                    </tbody>
+                                </table>
+                            </div>
+                            <a href="#" class="btn-link-blue">Lihat Detail Pemetaan <i class="fa-solid fa-arrow-right ms-2"></i></a>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- ========================================================== -->
+                <!-- Halaman 7: TRACER STUDY                                     -->
+                <!-- ========================================================== -->
+                <div id="view-tracer" class="view-section">
+                    <header class="top-header">
+                        <div class="header-left"><h1>Tracer Study / Ringkasan</h1><p>Tracker Study Universitas Negeri Malang - Program Studi S1 Pendidikan Teknik Informatika</p></div>
+                        <div class="header-right">
+                            <div class="date-picker-wrapper"><span class="date-picker-label">Periode Lulusan</span>
+                                <div class="date-picker">
+                                    <i class="fa-regular fa-calendar"></i>
+                                    <input type="date" id="tracerDateStart" />
+                                    <span>-</span>
+                                    <input type="date" id="tracerDateEnd" />
+                                    <i class="fa-solid fa-chevron-down ms-2"></i>
+                                </div>
+                            </div>
+                            <div class="header-actions">
+                                <div class="user-profile" id="userProfile7">
+                                    <div class="avatar"><i class="fa-solid fa-user"></i></div>
+                                    <span class="user-name">Dosen / Prodi</span>
+                                    <i class="fa-solid fa-chevron-down" style="font-size:10px; color:var(--text-muted); cursor:pointer;"></i>
+                                    <div class="dropdown-menu"><a href="#" class="logout-btn"><i class="fa-solid fa-right-from-bracket"></i> Logout</a></div>
+                                </div>
+                            </div>
+                        </div>
+                    </header>
+                    <div class="dashboard-body">
+                        <div class="stats-grid">
+                            <div class="stat-card"><div class="stat-icon bg-blue-light"><i class="fa-solid fa-users"></i></div><div class="stat-info"><p class="stat-label">Tingkat Responden</p><h3 class="stat-value num-animate">457 <span>dari 642 lulusan</span></h3><p class="stat-desc">71,18%</p></div></div>
+                            <div class="stat-card"><div class="stat-icon bg-green-light"><i class="fa-solid fa-briefcase"></i></div><div class="stat-info"><p class="stat-label">Lulusan Bekerja</p><h3 class="stat-value num-animate">339 <span>dari 457 responden</span></h3><p class="stat-desc">74,18%</p></div></div>
+                            <div class="stat-card"><div class="stat-icon bg-orange-light"><i class="fa-solid fa-graduation-cap"></i></div><div class="stat-info"><p class="stat-label">Melanjutkan Studi</p><h3 class="stat-value num-animate">65 <span>dari 457 responden</span></h3><p class="stat-desc">14,22%</p></div></div>
+                            <div class="stat-card"><div class="stat-icon bg-red-light"><i class="fa-solid fa-user-slash"></i></div><div class="stat-info"><p class="stat-label">Belum Bekerja</p><h3 class="stat-value num-animate">28 <span>dari 457 responden</span></h3><p class="stat-desc">6,12%</p></div></div>
+                        </div>
+                        <div class="charts-grid">
+                            <div class="chart-card flex-1"><div class="card-header-flex"><h3 class="card-title">Status Keberlanjutan Studi dan Pekerjaan</h3></div><div class="canvas-container donut-container"><canvas id="tracerDonutChart"></canvas><div class="donut-center-text"><strong>457</strong><span>Responden</span></div></div></div>
+                            <div class="chart-card flex-1"><div class="card-header-flex"><h3 class="card-title">Waktu Tunggu Mendapatkan Pekerjaan Pertama</h3></div><div class="canvas-container"><canvas id="waitingTimeChart"></canvas></div></div>
+                        </div>
+                        <div class="charts-grid">
+                            <div class="chart-card flex-1"><div class="card-header-flex"><h3 class="card-title">Kesesuaian Pekerjaan dengan Bidang Studi</h3><div class="custom-legend" style="flex-direction:column;align-items:flex-start;gap:8px;"><div class="legend-item"><div class="dot dot-green"></div> Sesuai <strong style="margin-left:10px;color:#1e293b;">85,1%</strong></div><div class="legend-item"><div class="dot dot-orange"></div> Cukup Sesuai <strong style="margin-left:10px;color:#1e293b;">11,5%</strong></div><div class="legend-item"><div class="dot dot-red"></div> Tidak Sesuai <strong style="margin-left:10px;color:#1e293b;">2,4%</strong></div></div></div><div class="canvas-container donut-container"><canvas id="kesesuaianDonutChart"></canvas><div class="donut-center-text"><strong>85,1%</strong><span>Sesuai</span></div></div></div>
+                            <div class="chart-card flex-1"><div class="card-header-flex"><h3 class="card-title">Kepuasan Pengguna Lulusan (Employer Satisfaction)</h3><span style="font-size:14px;font-weight:700;color:var(--primary);">4,32 / 5</span></div><div class="canvas-container"><canvas id="satisfactionChart"></canvas></div><div style="text-align:center;margin-top:8px;font-size:12px;color:var(--text-muted);">Skala 1-5 (1: Sangat Tidak Puas, 5: Sangat Puas)</div></div>
+                        </div>
+                        <div class="stats-grid" style="grid-template-columns:repeat(3,1fr);">
+                            <div class="stat-card" style="align-items:center;"><div class="stat-icon bg-green-light"><i class="fa-solid fa-money-bill-wave"></i></div><div class="stat-info"><p class="stat-label">Rata-rata Gaji Awal</p><h3 class="stat-value num-animate">Rp 4.512.000</h3></div></div>
+                            <div class="stat-card" style="align-items:center;"><div class="stat-icon bg-blue-light"><i class="fa-solid fa-arrow-trend-up"></i></div><div class="stat-info"><p class="stat-label">Gaji Tertinggi</p><h3 class="stat-value num-animate">Rp 12.000.000</h3></div></div>
+                            <div class="stat-card" style="align-items:center;"><div class="stat-icon bg-orange-light"><i class="fa-solid fa-location-dot"></i></div><div class="stat-info"><p class="stat-label">Lokasi Terbanyak</p><h3 class="stat-value" style="font-size:18px;">Jawa Timur</h3></div></div>
+                        </div>
+                        <div class="stats-grid" style="grid-template-columns:repeat(2,1fr);">
+                            <div class="stat-card" style="align-items:center;"><div class="stat-icon bg-blue-light"><i class="fa-solid fa-code"></i></div><div class="stat-info"><p class="stat-label">Jenis Pekerjaan Terbanyak</p><h3 class="stat-value" style="font-size:18px;">Software Developer</h3></div></div>
+                            <div class="stat-card" style="align-items:center;"><div class="stat-icon bg-green-light"><i class="fa-solid fa-school"></i></div><div class="stat-info"><p class="stat-label">Sektor Terbanyak</p><h3 class="stat-value" style="font-size:18px;">Pendidikan</h3></div></div>
+                        </div>
+                        <div class="table-card">
+                            <div class="card-header-flex"><h3 class="card-title">Detail Responden</h3><button class="btn-outline-blue" style="margin:0;">Lihat Semua <i class="fa-solid fa-arrow-right"></i></button></div>
+                            <div class="table-responsive">
+                                <table class="data-table">
+                                    <thead><tr><th>Tahun Lulus</th><th>Jumlah Lulusan</th><th>Responden</th><th>Tingkat Responden</th><th>Bekerja</th><th>Melanjutkan Studi</th><th>Belum Bekerja</th></tr></thead>
+                                    <tbody>
+                                        <tr><td><strong>2023</strong></td><td>214</td><td>152</td><td><span class="badge badge-green">71,0%</span></td><td>112</td><td>22</td><td>10</td></tr>
+                                        <tr><td><strong>2022</strong></td><td>218</td><td>158</td><td><span class="badge badge-green">72,5%</span></td><td>118</td><td>24</td><td>9</td></tr>
+                                        <tr><td><strong>2021</strong></td><td>210</td><td>147</td><td><span class="badge badge-orange">70,0%</span></td><td>109</td><td>19</td><td>9</td></tr>
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- ========================================================== -->
+                <!-- Halaman 8: LAPORAN                                          -->
+                <!-- ========================================================== -->
+                <div id="view-laporan" class="view-section">
+                    <header class="top-header">
+                        <div class="header-left"><h1>Laporan &amp; Ekspor Data</h1><p>Unsur laporan komprehensif dalam berbagai format untuk keperluan analisis, presentasi, dan pengambilan keputusan.</p></div>
+                        <div class="header-right">
+                            <button class="btn-outline-blue" id="unduhLaporanBtn"><i class="fa-solid fa-download"></i> Unduh Laporan</button>
+                            <div class="header-actions">
+                                <div class="user-profile" id="userProfile8">
+                                    <div class="avatar"><i class="fa-solid fa-user"></i></div>
+                                    <span class="user-name">Admin PT</span>
+                                    <i class="fa-solid fa-chevron-down" style="font-size:10px; color:var(--text-muted); cursor:pointer;"></i>
+                                    <div class="dropdown-menu"><a href="#" class="logout-btn"><i class="fa-solid fa-right-from-bracket"></i> Logout</a></div>
+                                </div>
+                            </div>
+                        </div>
+                    </header>
+                    <div class="dashboard-body">
+                        <div class="stats-grid">
+                            <div class="stat-card"><div class="stat-icon bg-blue-light"><i class="fa-solid fa-file-lines"></i></div><div class="stat-info"><p class="stat-label">Total Laporan Dibuat</p><h3 class="stat-value num-animate">24</h3><p class="stat-trend positive"><i class="fa-solid fa-arrow-trend-up"></i> +20%</p></div></div>
+                            <div class="stat-card"><div class="stat-icon bg-green-light"><i class="fa-solid fa-download"></i></div><div class="stat-info"><p class="stat-label">Total Unduhan</p><h3 class="stat-value num-animate">152</h3><p class="stat-trend positive"><i class="fa-solid fa-arrow-trend-up"></i> +18%</p></div></div>
+                            <div class="stat-card"><div class="stat-icon bg-orange-light"><i class="fa-solid fa-users"></i></div><div class="stat-info"><p class="stat-label">Pengguna Aktif</p><h3 class="stat-value num-animate">38</h3><p class="stat-trend positive"><i class="fa-solid fa-arrow-trend-up"></i> +11%</p></div></div>
+                            <div class="stat-card"><div class="stat-icon bg-purple-light" style="background:#f3e8ff;color:#a855f7;"><i class="fa-solid fa-hard-drive"></i></div><div class="stat-info"><p class="stat-label">Ukuran Data</p><h3 class="stat-value num-animate">1,48 <span>GB</span></h3><p class="stat-desc">Total data tersimpan</p></div></div>
+                        </div>
+                        <div class="charts-grid">
+                            <div class="chart-card flex-2"><div class="card-header-flex"><h3 class="card-title">Tren Pembuatan &amp; Unduhan Laporan (2025)</h3><div class="custom-legend"><div class="legend-item"><div class="dot dot-blue"></div> Laporan Dibuat</div><div class="legend-item"><div class="dot dot-green"></div> Laporan Unduh</div></div></div><div class="canvas-container"><canvas id="laporanTrendChart"></canvas></div></div>
+                            <div class="chart-card flex-1"><div class="card-header-flex"><h3 class="card-title">Distribusi Jenis Laporan</h3></div><div class="canvas-container donut-container"><canvas id="laporanDonutChart"></canvas><div class="donut-center-text"><strong>24</strong><span>Total</span></div></div></div>
+                        </div>
+                        <div class="table-card">
+                            <div class="card-header-flex"><h3 class="card-title">Daftar Laporan Terbaru</h3><button class="btn-outline-blue" style="margin:0;">Lihat Semua Laporan <i class="fa-solid fa-arrow-right"></i></button></div>
+                            <div class="table-responsive">
+                                <table class="data-table">
+                                    <thead><tr><th>Nama Laporan</th><th>Jenis Laporan</th><th>Periode</th><th>Tanggal Dibuat</th><th>Dibuat Oleh</th><th class="text-center">Aksi</th></tr></thead>
+                                    <tbody>
+                                        <tr><td><strong>Kebutuhan Industri Sektor Teknologi Informasi</strong></td><td><span class="badge badge-blue">Kebutuhan Industri</span></td><td>Q1 2026</td><td>15 Mei 2026</td><td>Admin PT</td><td class="text-center"><a href="#" class="btn-detail btn-download-report" data-report="Kebutuhan Industri Sektor Teknologi Informasi"><i class="fa-solid fa-download"></i></a></td></tr>
+                                        <tr><td><strong>Analisis Gap Kompetensi 2025</strong></td><td><span class="badge badge-orange">Analisis Gap</span></td><td>2025</td><td>10 Mei 2026</td><td>Dosen / Prodi</td><td class="text-center"><a href="#" class="btn-detail btn-download-report" data-report="Analisis Gap Kompetensi 2025"><i class="fa-solid fa-download"></i></a></td></tr>
+                                        <tr><td><strong>Future Skills Forecasting 2025–2030</strong></td><td><span class="badge badge-green">Future Skills</span></td><td>2025-2030</td><td>5 Mei 2026</td><td>Admin PT</td><td class="text-center"><a href="#" class="btn-detail btn-download-report" data-report="Future Skills Forecasting 2025-2030"><i class="fa-solid fa-download"></i></a></td></tr>
+                                        <tr><td><strong>Rekomendasi Kurikulum Prodi SI</strong></td><td><span class="badge badge-purple" style="background:#f3e8ff;color:#a855f7;">Rekomendasi Kurikulum</span></td><td>2026/2027</td><td>28 Apr 2026</td><td>Dosen / Prodi</td><td class="text-center"><a href="#" class="btn-detail btn-download-report" data-report="Rekomendasi Kurikulum Prodi SI"><i class="fa-solid fa-download"></i></a></td></tr>
+                                        <tr><td><strong>Tracer Study Lulusan 2021-2023</strong></td><td><span class="badge badge-blue">Tracer Study</span></td><td>2021-2023</td><td>20 Apr 2026</td><td>Admin PT</td><td class="text-center"><a href="#" class="btn-detail btn-download-report" data-report="Tracer Study Lulusan 2021-2023"><i class="fa-solid fa-download"></i></a></td></tr>
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                        <div class="chart-card">
+                            <div class="card-header-flex"><h3 class="card-title">Ekspor Laporan</h3><div class="custom-legend" style="gap:20px;"><span class="badge badge-blue"><i class="fa-solid fa-file-pdf"></i> PDF</span><span class="badge badge-orange"><i class="fa-solid fa-file-word"></i> DOCX</span><span class="badge badge-green"><i class="fa-solid fa-file-powerpoint"></i> PPTX</span></div></div>
+                            <div style="display:flex; gap:20px; flex-wrap:wrap; align-items:center; margin-top:8px;">
+                                <div style="display:flex; gap:12px; align-items:center;"><input type="checkbox" id="includeChart" checked /><label for="includeChart" style="font-size:12px; color:var(--text-muted);">Sertakan visualisasi &amp; grafik</label></div>
+                                <div style="display:flex; gap:12px; align-items:center;"><input type="checkbox" id="includeSummary" checked /><label for="includeSummary" style="font-size:12px; color:var(--text-muted);">Sertakan ringkasan eksekutif</label></div>
+                                <button class="btn-primary" id="eksporSekarangBtn" style="width:auto; padding:10px 24px; margin:0; background:var(--primary);"><i class="fa-solid fa-file-export"></i> Ekspor Sekarang</button>
+                            </div>
+                        </div>
+                        <div style="font-size:11px; color:var(--text-muted); text-align:center; padding:12px; border-top:1px solid var(--border); margin-top:8px;">
+                            Data bersumber dari JobStreet, LinkedIn, Glints, Karir.com, BPS, dan WEF Future of Jobs Report 2023.<br />&copy; 2024 C-DFS Universitas Negeri Malang. All rights reserved.
+                        </div>
+                    </div>
+                </div>
+
+            </main>
+        </div>
+    </div>
+
+    <!-- Toast Notification -->
+    <div class="toast" id="toast">
+        <i class="fa-solid fa-check-circle"></i>
+        <span id="toastMessage">Berhasil diunduh!</span>
+    </div>
+
+    <!-- ================================================================
+    JAVASCRIPT (semua fungsi terintegrasi)
+    ================================================================ -->
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+
+            // ==============================================================
+            // 1. CHART.JS – Grafik di Landing (gapChart)
+            // ==============================================================
+            const ctx = document.getElementById('gapChart').getContext('2d');
+            new Chart(ctx, {
+                type: 'bar',
+                data: {
+                    labels: ['AI/ML', 'Cloud', 'Data Sci', 'IoT', 'Cybersec'],
+                    datasets: [{
+                        label: 'Gap Kompetensi',
+                        data: [30, 45, 60, 20, 50],
+                        backgroundColor: 'rgba(29, 78, 216, 0.7)',
+                        borderColor: '#1d4ed8',
+                        borderWidth: 1
+                    }, {
+                        label: 'Future Skills',
+                        data: [70, 65, 80, 55, 75],
+                        backgroundColor: 'rgba(22, 163, 74, 0.7)',
+                        borderColor: '#16a34a',
+                        borderWidth: 1
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: true,
+                    plugins: {
+                        legend: {
+                            display: true,
+                            labels: { boxWidth: 12, font: { size: 9, family: 'Inter' } }
+                        }
+                    },
+                    scales: {
+                        y: { beginAtZero: true, max: 100, ticks: { font: { size: 8 } } },
+                        x: { ticks: { font: { size: 9 } } }
+                    }
+                }
+            });
+
+            // ==============================================================
+            // 2. DATE PICKER – Batas 7 hari
+            // ==============================================================
+            function setupDatePickers() {
+                const today = new Date();
+                const sevenDaysAgo = new Date(today);
+                sevenDaysAgo.setDate(today.getDate() - 7);
+
+                const formatDate = (d) => d.toISOString().split('T')[0];
+                const minDate = formatDate(sevenDaysAgo);
+                const maxDate = formatDate(today);
+
+                document.querySelectorAll('input[type="date"]').forEach(input => {
+                    input.setAttribute('min', minDate);
+                    input.setAttribute('max', maxDate);
+                    if (input.id.includes('Start') || input.id.includes('start') || input.id === 'industriDate') {
+                        input.value = formatDate(sevenDaysAgo);
+                    } else if (input.id.includes('End') || input.id.includes('end')) {
+                        input.value = formatDate(today);
+                    } else {
+                        input.value = formatDate(today);
+                    }
+                });
+
+                document.querySelectorAll('.date-picker').forEach(picker => {
+                    const inputs = picker.querySelectorAll('input[type="date"]');
+                    if (inputs.length === 2) {
+                        const startInput = inputs[0];
+                        const endInput = inputs[1];
+                        startInput.addEventListener('change', function() {
+                            if (this.value > endInput.value) {
+                                endInput.value = this.value;
+                            }
+                        });
+                        endInput.addEventListener('change', function() {
+                            if (this.value < startInput.value) {
+                                startInput.value = this.value;
+                            }
+                        });
+                    }
+                });
+            }
+            setupDatePickers();
+
+            // ==============================================================
+            // 3. TOAST NOTIFICATION
+            // ==============================================================
+            function showToast(message) {
+                const toast = document.getElementById('toast');
+                document.getElementById('toastMessage').textContent = message;
+                toast.classList.add('show');
+                clearTimeout(toast._timeout);
+                toast._timeout = setTimeout(() => {
+                    toast.classList.remove('show');
+                }, 3000);
+            }
+
+            // ==============================================================
+            // 4. DOWNLOAD FUNGSI
+            // ==============================================================
+            document.getElementById('unduhRekomendasiBtn').addEventListener('click', function(e) {
+                e.preventDefault();
+                const content = '=== REKOMENDASI KURIKULUM C-DFS ===\n\n' +
+                    'Tanggal: ' + new Date().toLocaleDateString('id-ID') + '\n\n' +
+                    'Mata Kuliah Direkomendasikan: 18\n' +
+                    'Modul Pembelajaran: 36\n' +
+                    'Materi / Topik: 142\n' +
+                    'Tingkat Kesesuaian: 76%\n\n' +
+                    '--- Daftar Rekomendasi ---\n' +
+                    '1. Data Analytics - Sangat Tinggi\n' +
+                    '2. Machine Learning Fundamentals - Sangat Tinggi\n' +
+                    '3. Cybersecurity Essentials - Tinggi\n' +
+                    '4. UI/UX Design - Tinggi\n' +
+                    '5. Cloud Computing - Tinggi\n\n' +
+                    '--- Sumber Data ---\n' +
+                    'LinkedIn, JobStreet, Glints, WEF Future of Jobs Report 2023';
+                downloadFile(content, 'rekomendasi_kurikulum.txt', 'text/plain');
+                showToast('Rekomendasi berhasil diunduh!');
+            });
+
+            document.getElementById('unduhLaporanBtn').addEventListener('click', function(e) {
+                e.preventDefault();
+                const content = '=== LAPORAN C-DFS ===\n\n' +
+                    'Total Laporan: 24\n' +
+                    'Total Unduhan: 152\n' +
+                    'Pengguna Aktif: 38\n' +
+                    'Ukuran Data: 1.48 GB\n\n' +
+                    '--- Daftar Laporan Terbaru ---\n' +
+                    '1. Kebutuhan Industri Sektor Teknologi Informasi\n' +
+                    '2. Analisis Gap Kompetensi 2025\n' +
+                    '3. Future Skills Forecasting 2025-2030\n' +
+                    '4. Rekomendasi Kurikulum Prodi SI\n' +
+                    '5. Tracer Study Lulusan 2021-2023\n\n' +
+                    '--- Sumber Data ---\n' +
+                    'JobStreet, LinkedIn, Glints, Karir.com, BPS, WEF Future of Jobs Report 2023';
+                downloadFile(content, 'laporan_c-dfs.txt', 'text/plain');
+                showToast('Laporan berhasil diunduh!');
+            });
+
+            document.querySelectorAll('.btn-download-report').forEach(btn => {
+                btn.addEventListener('click', function(e) {
+                    e.preventDefault();
+                    const reportName = this.getAttribute('data-report') || 'Laporan';
+                    const content = '=== LAPORAN: ' + reportName + ' ===\n\n' +
+                        'Diupload oleh: ' + (this.closest('tr').querySelector('td:nth-child(5)')?.textContent ||
+                            'Admin PT') + '\n' +
+                        'Tanggal: ' + (this.closest('tr').querySelector('td:nth-child(4)')?.textContent ||
+                            new Date().toLocaleDateString('id-ID')) + '\n\n' +
+                        '--- Detail Laporan ---\n' +
+                        'Jenis: ' + (this.closest('tr').querySelector('td:nth-child(2)')?.textContent || 'Umum') +
+                        '\n' +
+                        'Periode: ' + (this.closest('tr').querySelector('td:nth-child(3)')?.textContent || '-') +
+                        '\n\n' +
+                        'Laporan ini berisi analisis komprehensif mengenai ' + reportName +
+                        '.\nData disusun berdasarkan sumber terpercaya dan dapat digunakan untuk pengambilan keputusan.';
+                    downloadFile(content, reportName.replace(/\s+/g, '_') + '.txt', 'text/plain');
+                    showToast('Laporan "' + reportName + '" berhasil diunduh!');
+                });
+            });
+
+            document.getElementById('eksporSekarangBtn').addEventListener('click', function(e) {
+                e.preventDefault();
+                const includeChart = document.getElementById('includeChart').checked;
+                const includeSummary = document.getElementById('includeSummary').checked;
+                let content = '=== EKSPOR DATA C-DFS ===\n\n' +
+                    'Tanggal Ekspor: ' + new Date().toLocaleString('id-ID') + '\n' +
+                    'Sertakan Grafik: ' + (includeChart ? 'Ya' : 'Tidak') + '\n' +
+                    'Sertakan Ringkasan: ' + (includeSummary ? 'Ya' : 'Tidak') + '\n\n' +
+                    '--- Data Ekspor ---\n' +
+                    'Total Laporan: 24\n' +
+                    'Total Unduhan: 152\n' +
+                    'Pengguna Aktif: 38\n' +
+                    'Ukuran Data: 1.48 GB\n\n' +
+                    '--- Ringkasan ---\n' +
+                    'Keselarasan Kurikulum: 70%\n' +
+                    'Kompetensi Industri: 120\n' +
+                    'Future Skills: 50\n' +
+                    'Rekomendasi Kurikulum: 18\n\n' +
+                    '--- Sumber Data ---\n' +
+                    'JobStreet, LinkedIn, Glints, Karir.com, BPS, WEF Future of Jobs Report 2023';
+                downloadFile(content, 'ekspor_data_c-dfs.txt', 'text/plain');
+                showToast('Data berhasil diekspor!');
+            });
+
+            function downloadFile(content, filename, mimeType) {
+                const blob = new Blob([content], { type: mimeType + ';charset=utf-8' });
+                const link = document.createElement('a');
+                link.href = URL.createObjectURL(blob);
+                link.download = filename;
+                document.body.appendChild(link);
+                link.click();
+                document.body.removeChild(link);
+                URL.revokeObjectURL(link.href);
+            }
+
+            // ==============================================================
+            // 5. TOGGLE LANDING / AUTH / DASHBOARD
+            // ==============================================================
+            const landingContainer = document.getElementById('landingContainer');
+            const authContainer = document.getElementById('authContainer');
+            const dashboardContainer = document.getElementById('dashboardContainer');
+
+            function showLanding() {
+                landingContainer.classList.remove('hidden');
+                authContainer.classList.remove('active');
+                dashboardContainer.classList.remove('active');
+                setMode('register');
+                document.getElementById('global-stepper').classList.remove('hidden-stepper');
+                document.querySelectorAll('.user-profile').forEach(el => el.classList.remove('show'));
+            }
+
+            function showAuth() {
+                landingContainer.classList.add('hidden');
+                authContainer.classList.add('active');
+                dashboardContainer.classList.remove('active');
+                setMode('register');
+                document.querySelectorAll('.user-profile').forEach(el => el.classList.remove('show'));
+            }
+
+            function showDashboard() {
+                landingContainer.classList.add('hidden');
+                authContainer.classList.remove('active');
+                dashboardContainer.classList.add('active');
+                initDashboardCharts();
+                setTimeout(jalankanAnimasiAngka, 200);
+                const name = sessionStorage.getItem('c-dfs_user_name') || 'Admin PT';
+                document.querySelectorAll('.user-name').forEach(el => el.textContent = name);
+                document.querySelectorAll('.user-profile').forEach(el => el.classList.remove('show'));
+                setupDatePickers();
+            }
+
+            document.getElementById('landingLoginBtn').addEventListener('click', showAuth);
+            document.getElementById('heroExploreBtn').addEventListener('click', showAuth);
+            document.getElementById('backToLandingBtn').addEventListener('click', showLanding);
+
+            // ==============================================================
+            // 6. AUTH STATE & NAVIGATION
+            // ==============================================================
+            const state = {
+                currentStep: 1,
+                mode: 'register',
+                name: '',
+                email: '',
+                instansi: '',
+                role: ''
+            };
+
+            const btnBack = document.getElementById('btn-back');
+            const displayEmail = document.getElementById('displayEmail');
+            const otpInputs = document.querySelectorAll('.otp-input');
+            const stepperEl = document.getElementById('global-stepper');
+
+            function goToStep(stepNumber) {
+                state.currentStep = stepNumber;
+                document.querySelectorAll('.auth-mode-content').forEach(el => el.classList.remove('active'));
+                const target = document.getElementById(`view-step-${stepNumber}`);
+                if (target) target.classList.add('active');
+
+                for (let i = 1; i <= 4; i++) {
+                    const indicator = document.getElementById(`step-indicator-${i}`);
+                    if (!indicator) continue;
+                    const circle = indicator.querySelector('.v-step-circle');
+                    if (i < stepNumber) {
+                        indicator.className = 'v-step completed';
+                        circle.innerHTML = '<i class="fa-solid fa-check"></i>';
+                    } else if (i === stepNumber) {
+                        indicator.className = 'v-step active';
+                        circle.innerText = i;
+                    } else {
+                        indicator.className = 'v-step';
+                        circle.innerText = i;
+                    }
+                }
+
+                if (stepNumber === 1 || stepNumber === 4) btnBack.style.visibility = 'hidden';
+                else btnBack.style.visibility = 'visible';
+
+                if (stepNumber === 3) displayEmail.innerText = state.email || 'email@domain.com';
+            }
+
+            function setMode(mode) {
+                state.mode = mode;
+                document.querySelectorAll('.auth-mode-content').forEach(el => el.classList.remove('active'));
+
+                if (mode === 'login') {
+                    document.getElementById('view-login').classList.add('active');
+                    stepperEl.classList.add('hidden-stepper');
+                    btnBack.style.visibility = 'hidden';
+                } else {
+                    stepperEl.classList.remove('hidden-stepper');
+                    goToStep(1);
+                }
+            }
+
+            document.getElementById('switchToLogin').addEventListener('click', (e) => {
+                e.preventDefault();
+                setMode('login');
+            });
+            document.getElementById('switchToRegister').addEventListener('click', (e) => {
+                e.preventDefault();
+                setMode('register');
+            });
+
+            btnBack.addEventListener('click', () => {
+                if (state.mode === 'register' && state.currentStep > 1 && state.currentStep < 4) {
+                    goToStep(state.currentStep - 1);
+                }
+            });
+
+            document.getElementById('formRegister').addEventListener('submit', function(e) {
+                e.preventDefault();
+                state.name = document.getElementById('regName').value.trim();
+                state.email = document.getElementById('userEmail').value.trim();
+                state.instansi = document.getElementById('regInstansi').value.trim();
+                if (!state.name || !state.email || !state.instansi) {
+                    alert('Harap isi semua field.');
+                    return;
+                }
+                goToStep(2);
+            });
+
+            document.getElementById('formRole').addEventListener('submit', function(e) {
+                e.preventDefault();
+                const selected = document.querySelector('input[name="role"]:checked');
+                if (selected) {
+                    const label = document.querySelector(`label[for="${selected.id}"] h4`);
+                    state.role = label ? label.innerText : selected.id;
+                } else {
+                    state.role = 'Administrator PT';
+                }
+                goToStep(3);
+            });
+
+            otpInputs.forEach((input, index) => {
+                input.addEventListener('input', function() {
+                    this.value = this.value.replace(/[^0-9]/g, '');
+                    if (this.value.length === 1 && index < otpInputs.length - 1) {
+                        otpInputs[index + 1].focus();
+                    }
+                });
+                input.addEventListener('keydown', function(e) {
+                    if (e.key === 'Backspace' && this.value === '' && index > 0) {
+                        otpInputs[index - 1].focus();
+                    }
+                });
+            });
+
+            document.getElementById('formVerify').addEventListener('submit', function(e) {
+                e.preventDefault();
+                const otpCode = Array.from(otpInputs).map(inp => inp.value).join('');
+                if (otpCode.length < 4) {
+                    alert('Harap isi lengkap 4 digit kode OTP Anda.');
+                    return;
+                }
+                sessionStorage.setItem('c-dfs_user_name', state.name);
+                sessionStorage.setItem('c-dfs_user_email', state.email);
+                sessionStorage.setItem('c-dfs_user_instansi', state.instansi);
+                sessionStorage.setItem('c-dfs_user_role', state.role);
+                showDashboard();
+            });
+
+            document.getElementById('formLogin').addEventListener('submit', function(e) {
+                e.preventDefault();
+                const email = document.getElementById('loginEmail').value.trim();
+                const pass = document.getElementById('loginPassword').value.trim();
+                if (!email || !pass) {
+                    alert('Harap isi email dan kata sandi.');
+                    return;
+                }
+                sessionStorage.setItem('c-dfs_user_name', email.split('@')[0]);
+                showDashboard();
+            });
+
+            document.querySelector('.btn-google').addEventListener('click', function() {
+                alert('🔵 Login dengan Google (simulasi)');
+            });
+
+            document.getElementById('gotoDashboardBtn').addEventListener('click', function() {
+                showDashboard();
+            });
+
+            // ==============================================================
+            // 7. DROPDOWN LOGOUT
+            // ==============================================================
+            document.querySelectorAll('.user-profile').forEach(profile => {
+                const chevron = profile.querySelector('.fa-chevron-down');
+                if (chevron) {
+                    chevron.addEventListener('click', function(e) {
+                        e.stopPropagation();
+                        profile.classList.toggle('show');
+                    });
+                }
+                const avatar = profile.querySelector('.avatar');
+                const nameSpan = profile.querySelector('.user-name');
+                if (avatar) avatar.addEventListener('click', function(e) { e.stopPropagation();
+                    profile.classList.toggle('show'); });
+                if (nameSpan) nameSpan.addEventListener('click', function(e) { e.stopPropagation();
+                    profile.classList.toggle('show'); });
+            });
+
+            document.addEventListener('click', function() {
+                document.querySelectorAll('.user-profile').forEach(el => el.classList.remove('show'));
+            });
+
+            document.querySelectorAll('.logout-btn, #logoutBtn').forEach(btn => {
+                btn.addEventListener('click', function(e) {
+                    e.preventDefault();
+                    sessionStorage.removeItem('c-dfs_user_name');
+                    sessionStorage.removeItem('c-dfs_user_email');
+                    sessionStorage.removeItem('c-dfs_user_instansi');
+                    sessionStorage.removeItem('c-dfs_user_role');
+                    showLanding();
+                    document.querySelectorAll('.user-profile').forEach(el => el.classList.remove('show'));
+                });
+            });
+
+            // ==============================================================
+            // 8. DASHBOARD CHARTS
+            // ==============================================================
+            let dashboardChartsInited = false;
+
+            function initDashboardCharts() {
+                if (dashboardChartsInited) return;
+                dashboardChartsInited = true;
+
+                new Chart(document.getElementById('alignmentDonutChart').getContext('2d'), {
+                    type: 'doughnut',
+                    data: {
+                        labels: ['Sudah Selaras', 'Sedang Dikembangkan', 'Perlu Ditingkatkan'],
+                        datasets: [{ data: [70, 20, 10], backgroundColor: ['#10b981', '#f59e0b', '#ef4444'],
+                            borderWidth: 0 }]
+                    },
+                    options: { responsive: true, maintainAspectRatio: false, cutout: '75%', rotation: -90,
+                        plugins: { legend: { display: false } } }
+                });
+
+                new Chart(document.getElementById('skillsBarChart').getContext('2d'), {
+                    type: 'bar',
+                    data: {
+                        labels: ['Digital Marketing', 'Data Analysis', 'Excel', 'Communication', 'Project Mgmt'],
+                        datasets: [{ data: [4892, 4231, 3987, 3452, 2987], backgroundColor: '#2563eb',
+                            borderRadius: 6, barPercentage: 0.6 }]
+                    },
+                    options: { indexAxis: 'y', responsive: true, maintainAspectRatio: false,
+                        plugins: { legend: { display: false } }, scales: { x: { grid: { display: true } },
+                            y: { grid: { display: false } } } }
+                });
+
+                new Chart(document.getElementById('sourceDonutChart').getContext('2d'), {
+                    type: 'doughnut',
+                    data: {
+                        labels: ['JobStreet', 'LinkedIn', 'Glints', 'Karir.com'],
+                        datasets: [{ data: [48.2, 30.4, 15.4, 6.0], backgroundColor: ['#2563eb', '#0ea5e9',
+                                '#fbbf24', '#c026d3'
+                            ], borderWidth: 0 }]
+                    },
+                    options: { responsive: true, maintainAspectRatio: false, cutout: '75%',
+                        plugins: { legend: { position: 'right' } } }
+                });
+
+                new Chart(document.getElementById('gapDonutChart').getContext('2d'), {
+                    type: 'doughnut',
+                    data: { labels: ['Gap', 'Sesuai'], datasets: [{ data: [51.7, 48.3],
+                            backgroundColor: ['#ef4444', '#10b981'], borderWidth: 0 }] },
+                    options: { responsive: true, maintainAspectRatio: false, cutout: '75%', rotation: -90,
+                        plugins: { legend: { display: false } } }
+                });
+
+                const chartDataLabels = {
+                    id: 'chartDataLabels',
+                    afterDatasetsDraw(chart) {
+                        const ctx = chart.ctx;
+                        ctx.font = 'bold 12px Inter';
+                        ctx.fillStyle = 'white';
+                        ctx.textAlign = 'center';
+                        ctx.textBaseline = 'middle';
+                        chart.data.datasets.forEach((dataset, i) => {
+                            chart.getDatasetMeta(i).data.forEach((bar, index) => {
+                                if (dataset.data[index] > 0) ctx.fillText(dataset.data[index] + '%', bar
+                                    .x - (bar.width / 2), bar.y);
+                            });
+                        });
+                    }
+                };
+
+                new Chart(document.getElementById('gapStackedBarChart').getContext('2d'), {
+                    type: 'bar',
+                    data: {
+                        labels: ['Digital', 'Data', 'Marketing', 'Business', 'Soft Skills'],
+                        datasets: [
+                            { label: 'Sesuai', data: [60, 45, 50, 55, 70], backgroundColor: '#10b981',
+                                barPercentage: 0.6 },
+                            { label: 'Gap', data: [40, 55, 50, 45, 30], backgroundColor: '#ef4444',
+                                barPercentage: 0.6 }
+                        ]
+                    },
+                    plugins: [chartDataLabels],
+                    options: { indexAxis: 'y', responsive: true, maintainAspectRatio: false,
+                        plugins: { legend: { display: false } }, scales: { x: { stacked: true, max: 100,
+                                display: false }, y: { stacked: true, grid: { display: false } } } }
+                });
+
+                new Chart(document.getElementById('trendLineChart').getContext('2d'), {
+                    type: 'line',
+                    data: {
+                        labels: ['2025', '2026', '2027', '2028', '2029', '2030'],
+                        datasets: [
+                            { label: 'AI & Big Data', data: [38, 48, 56, 61, 65, 71.8], borderColor: '#2563eb',
+                                backgroundColor: '#2563eb', borderWidth: 2, pointRadius: 3, tension: 0.3 },
+                            { label: 'Cybersecurity', data: [28, 38, 46, 52, 57, 61.3], borderColor: '#10b981',
+                                backgroundColor: '#10b981', borderWidth: 2, pointRadius: 3, tension: 0.3 },
+                            { label: 'Green Economy', data: [22, 31, 40, 47, 51, 58.7], borderColor: '#f59e0b',
+                                backgroundColor: '#f59e0b', borderWidth: 2, pointRadius: 3, tension: 0.3 },
+                            { label: 'Digital Marketing', data: [15, 24, 32, 38, 43, 52.4], borderColor: '#8b5cf6',
+                                backgroundColor: '#8b5cf6', borderWidth: 2, pointRadius: 3, tension: 0.3 }
+                        ]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        plugins: {
+                            legend: {
+                                position: 'top',
+                                labels: { boxWidth: 8, usePointStyle: true, font: { size: 11,
+                                        family: 'Inter' } }
+                            }
+                        },
+                        scales: {
+                            y: { beginAtZero: true, max: 80, ticks: { callback: function(value) { return value +
+                                        '%'; } }, grid: { color: '#f1f5f9' } },
+                            x: { grid: { display: false } }
+                        }
+                    }
+                });
+
+                new Chart(document.getElementById('domainRadarChart').getContext('2d'), {
+                    type: 'radar',
+                    data: {
+                        labels: ['Data & Analytics', 'Software Development', 'Cybersecurity',
+                            'Business & Management', 'Digital Skills & Tools'
+                        ],
+                        datasets: [{ label: 'Tingkat Kecocokan', data: [54, 75, 60, 62, 60],
+                            backgroundColor: 'rgba(29, 78, 216, 0.2)', borderColor: '#1d4ed8',
+                            pointBackgroundColor: '#1d4ed8', borderWidth: 2 }]
+                    },
+                    options: { responsive: true, maintainAspectRatio: false, scales: { r: { beginAtZero: true,
+                                max: 100, ticks: { font: { size: 9 } }, grid: { color: '#e2e8f0' } } },
+                        plugins: { legend: { display: false } } }
+                });
+
+                new Chart(document.getElementById('kurikulumVsIndustriChart').getContext('2d'), {
+                    type: 'bar',
+                    data: {
+                        labels: ['Data & Analytics', 'Software Development', 'Cybersecurity',
+                            'Business & Management', 'Digital Skills & Tools'
+                        ],
+                        datasets: [
+                            { label: 'Kurikulum', data: [58, 62, 54, 48, 42],
+                                backgroundColor: 'rgba(29, 78, 216, 0.7)', borderColor: '#1d4ed8',
+                                borderWidth: 1 },
+                            { label: 'Industri', data: [75, 68, 62, 58, 54],
+                                backgroundColor: 'rgba(16, 185, 129, 0.7)', borderColor: '#10b981',
+                                borderWidth: 1 }
+                        ]
+                    },
+                    options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false } },
+                        scales: { y: { beginAtZero: true, max: 100, ticks: { callback: function(value) { return value +
+                                        '%'; } } }, x: { grid: { display: false } } } }
+                });
+
+                new Chart(document.getElementById('tracerDonutChart').getContext('2d'), {
+                    type: 'doughnut',
+                    data: {
+                        labels: ['Bekerja', 'Melanjutkan Studi', 'Berwirausaha', 'Belum Bekerja'],
+                        datasets: [{ data: [74.18, 14.22, 5.47, 6.12],
+                            backgroundColor: ['#10b981', '#f59e0b', '#8b5cf6', '#ef4444'], borderWidth: 0 }]
+                    },
+                    options: { responsive: true, maintainAspectRatio: false, cutout: '70%',
+                        plugins: { legend: { position: 'bottom', labels: { font: { size: 10 } } } } }
+                });
+
+                new Chart(document.getElementById('waitingTimeChart').getContext('2d'), {
+                    type: 'bar',
+                    data: {
+                        labels: ['0 - 3 bulan', '4 - 6 bulan', '7 - 12 bulan', '> 12 bulan'],
+                        datasets: [{ label: 'Persentase', data: [34.5, 28.9, 23.1, 13.5],
+                            backgroundColor: ['#2563eb', '#3b82f6', '#60a5fa', '#93c5fd'], borderRadius: 4 }]
+                    },
+                    options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false } },
+                        scales: { y: { beginAtZero: true, max: 40, ticks: { callback: function(value) { return value +
+                                        '%'; } } } } }
+                });
+
+                new Chart(document.getElementById('kesesuaianDonutChart').getContext('2d'), {
+                    type: 'doughnut',
+                    data: {
+                        labels: ['Sesuai', 'Cukup Sesuai', 'Tidak Sesuai'],
+                        datasets: [{ data: [85.1, 11.5, 2.4], backgroundColor: ['#10b981', '#f59e0b', '#ef4444'],
+                            borderWidth: 0 }]
+                    },
+                    options: { responsive: true, maintainAspectRatio: false, cutout: '75%', rotation: -90,
+                        plugins: { legend: { display: false } } }
+                });
+
+                new Chart(document.getElementById('satisfactionChart').getContext('2d'), {
+                    type: 'bar',
+                    data: {
+                        labels: ['1', '2', '3', '4', '5'],
+                        datasets: [{ label: 'Persentase', data: [0.5, 1.6, 8.1, 34.5, 55.3],
+                            backgroundColor: ['#fca5a5', '#f87171', '#fbbf24', '#60a5fa', '#34d399'],
+                        borderRadius: 4 }]
+                    },
+                    options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false } },
+                        scales: { y: { beginAtZero: true, max: 60, ticks: { callback: function(value) { return value +
+                                        '%'; } } }, x: { grid: { display: false } } } }
+                });
+
+                new Chart(document.getElementById('laporanTrendChart').getContext('2d'), {
+                    type: 'line',
+                    data: {
+                        labels: ['Jan', 'Feb', 'Mar', 'Apr', 'Mei', 'Jun', 'Jul', 'Agu', 'Sep', 'Okt', 'Nov', 'Des'],
+                        datasets: [
+                            { label: 'Laporan Dibuat', data: [8, 6, 10, 12, 9, 14, 11, 16, 13, 18, 15, 20],
+                                borderColor: '#1d4ed8', backgroundColor: 'rgba(29, 78, 216, 0.1)', fill: true,
+                                tension: 0.3, pointRadius: 3 },
+                            { label: 'Laporan Unduh', data: [5, 7, 8, 10, 12, 15, 14, 18, 16, 22, 19, 25],
+                                borderColor: '#10b981', backgroundColor: 'rgba(16, 185, 129, 0.1)', fill: true,
+                                tension: 0.3, pointRadius: 3 }
+                        ]
+                    },
+                    options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false } },
+                        scales: { y: { beginAtZero: true, grid: { color: '#f1f5f9' } }, x: { grid: { display: false } } } }
+                });
+
+                new Chart(document.getElementById('laporanDonutChart').getContext('2d'), {
+                    type: 'doughnut',
+                    data: {
+                        labels: ['Kebutuhan Industri', 'Analisis Gap', 'Future Skills', 'Rekomendasi Kurikulum',
+                            'Tracer Study'
+                        ],
+                        datasets: [{ data: [6, 5, 4, 5, 4],
+                            backgroundColor: ['#2563eb', '#f59e0b', '#10b981', '#8b5cf6', '#ef4444'],
+                            borderWidth: 0 }]
+                    },
+                    options: { responsive: true, maintainAspectRatio: false, cutout: '70%',
+                        plugins: { legend: { position: 'bottom', labels: { font: { size: 10 } } } } }
+                });
+            }
+
+            // ==============================================================
+            // 9. ANIMASI ANGKA STATISTIK
+            // ==============================================================
+            function jalankanAnimasiAngka() {
+                const statValues = document.querySelectorAll('.view-section.active .num-animate');
+                statValues.forEach(stat => {
+                    let textNode = stat.childNodes[0];
+                    let text = textNode.nodeValue;
+                    if (!text) return;
+
+                    let isCurrency = text.includes('Rp');
+                    let isPercent = text.includes('%');
+                    let isDecimal = text.includes(',');
+
+                    let endValue = parseFloat(text.replace(/[^0-9,]/g, '').replace(',', '.'));
+
+                    if (!isNaN(endValue)) {
+                        let startTime = null;
+                        const step = (timestamp) => {
+                            if (!startTime) startTime = timestamp;
+                            const progress = Math.min((timestamp - startTime) / 1000, 1);
+                            const easeOutQuad = progress * (2 - progress);
+                            let currentVal = easeOutQuad * endValue;
+
+                            let formattedVal = "";
+                            if (isDecimal) {
+                                formattedVal = currentVal.toFixed(1).replace('.', ',');
+                            } else {
+                                formattedVal = Math.floor(currentVal).toLocaleString('id-ID');
+                            }
+
+                            textNode.nodeValue = (isCurrency ? 'Rp ' : '') + formattedVal + (isPercent ? '%' :
+                                '') + " ";
+
+                            if (progress < 1) window.requestAnimationFrame(step);
+                            else {
+                                textNode.nodeValue = (isCurrency ? 'Rp ' : '') + (isDecimal ? endValue.toFixed(
+                                    1).replace('.', ',') : endValue.toLocaleString('id-ID')) + (
+                                    isPercent ? '%' : '') + " ";
+                            }
+                        };
+                        window.requestAnimationFrame(step);
+                    }
+                });
+            }
+
+            // ==============================================================
+            // 10. NAVIGASI MENU DASHBOARD
+            // ==============================================================
+            const navItems = document.querySelectorAll('.sidebar-nav .nav-item[data-target]');
+            const viewSections = document.querySelectorAll('.view-section');
+
+            navItems.forEach(item => {
+                item.addEventListener('click', function(e) {
+                    e.preventDefault();
+                    document.querySelectorAll('.sidebar-nav .nav-item').forEach(nav => nav.classList.remove(
+                    'active'));
+                    this.classList.add('active');
+
+                    viewSections.forEach(section => section.classList.remove('active'));
+
+                    const targetId = this.getAttribute('data-target');
+                    document.getElementById(targetId).classList.add('active');
+
+                    jalankanAnimasiAngka();
+                    document.querySelectorAll('.user-profile').forEach(el => el.classList.remove('show'));
+                });
+            });
+
+            // ==============================================================
+            // 11. INISIALISASI
+            // ==============================================================
+            showLanding();
+
+            if (window.location.search.includes('dashboard')) {
+                showDashboard();
+            }
+
+            if (window.location.search.includes('login')) {
+                showAuth();
+                setMode('login');
+            }
+
+        });
+    </script>
+
+</body>
+</html>
